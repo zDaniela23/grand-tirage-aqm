@@ -196,10 +196,7 @@ Une fois le site en ligne, la démo est accessible à l'adresse **`VOTRE-ADRESSE
 - Elle fonctionne **exactement comme la vraie** : même calendrier, mêmes animations (y compris le show de Jérôme), même verrou temporel drand. La seule différence : **une case s'ouvre toutes les 10 minutes** au lieu de chaque matin à 9 h.
 - Les tirages sont **fictifs** (fichier `docs/demo/data/demo-scelles.json`) et n'ont **aucun lien** avec les vrais tirages de décembre.
 - Créneaux disponibles : du **samedi 28 novembre 22 h 10** au **lundi 30 novembre 23 h 50**.
-- Le bandeau violet en haut permet de :
-  - **↻ Nouveau départ** : la case 1 s'ouvre à la prochaine dizaine de minutes, puis une case toutes les 10 minutes (24 cases = 4 heures) ;
-  - **🔗 Copier le lien** : à envoyer aux collègues pour qu'ils suivent **le même départ et voient les mêmes résultats**.
-- Sans départ choisi, la démo suit des créneaux de 4 heures (0 h, 4 h, 8 h, 12 h, 16 h, 20 h).
+- **Un seul calendrier de démo, identique pour tout le monde** : la case 1 s'ouvre le samedi 28 novembre à 22 h 10, puis une case toutes les 10 minutes. Après la case 24, un nouveau cycle de 24 cases recommence (toutes les 4 heures : 22 h 10, 2 h 10, 6 h 10, 10 h 10…).
 
 ---
 

@@ -12,13 +12,12 @@
     if (withDay) { o.weekday = 'short'; o.day = 'numeric'; }
     return new Intl.DateTimeFormat('fr-FR', o).format(new Date(ms)).replace(':', ' h ');
   }
-  function parseStart() {
-    var q = location.search.match(/debut=(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);
-    if (q) return A.wallToUtc(+q[1], +q[2], +q[3], +q[4], +q[5]).getTime();
-    var p = A.paris(new Date());                       // par défaut : début du créneau de 4 h en cours
-    return A.wallToUtc(p.year, p.month, p.day, p.hour - (p.hour % 4), 0).getTime();
-  }
-  var START = parseStart();
+  // UN SEUL calendrier de démo, identique pour tout le monde (aucun lien à partager) :
+  // la case 1 s'ouvre le 28/11 à 22 h 10, puis une case toutes les 10 min ;
+  // après la case 24, un nouveau cycle de 24 cases recommence (cycles de 4 h).
+  var FIRST = A.wallToUtc(2026, 11, 28, 22, 10).getTime(), CYCLE = 24 * STEP;
+  var START = Date.now() < FIRST ? FIRST : FIRST + Math.floor((Date.now() - FIRST) / CYCLE) * CYCLE;
+  setTimeout(function () { location.reload(); }, START + CYCLE - Date.now() + 3000); // nouveau cycle
   function realTimeOf(day) { return START + (day - 1) * STEP; }
   function now() { return new Date(V0 + (Date.now() - START) * SCALE); }
 
@@ -56,26 +55,6 @@
   });
 
   // ---- Bandeau démo ----
-  var bar = document.getElementById('demo-bar');
-  var first = null, last = null;
-  fetch('data/demo-scelles.json').then(function (r) { return r.json(); }).then(function (j) {
-    first = j.slots[0].t; last = j.slots[j.slots.length - 1].t;
-    if (START < first || realTimeOf(24) > last) {
-      bar.querySelector('.demo-info').textContent = '⚠ Ce départ est hors de la période de démo (' + fmtTime(first, true) + ' → ' + fmtTime(last, true) + ').';
-    }
-  });
-  bar.querySelector('.demo-info').textContent = 'VERSION DÉMO · 1 case toutes les 10 min · départ ' + fmtTime(START, true);
-  bar.querySelector('#demo-new').addEventListener('click', function () {
-    var s = Math.ceil(Date.now() / STEP) * STEP, p = A.paris(new Date(s)), pad = function (n) { return (n < 10 ? '0' : '') + n; };
-    location.href = location.pathname + '?debut=' + p.year + '-' + pad(p.month) + '-' + pad(p.day) + 'T' + pad(p.hour) + ':' + pad(p.minute);
-  });
-  bar.querySelector('#demo-share').addEventListener('click', function () {
-    var url = location.href.split('#')[0];
-    if (!/debut=/.test(url)) {
-      var p = A.paris(new Date(START)), pad = function (n) { return (n < 10 ? '0' : '') + n; };
-      url = location.origin + location.pathname + '?debut=' + p.year + '-' + pad(p.month) + '-' + pad(p.day) + 'T' + pad(p.hour) + ':' + pad(p.minute);
-    }
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { app.toast('Lien copié ! Toutes les personnes qui l\'ouvrent verront les mêmes résultats.'); },
-      function () { window.prompt('Copiez ce lien :', url); });
-  });
+  document.querySelector('#demo-bar .demo-info').textContent =
+    'VERSION DÉMO · même calendrier pour tous · 1 case toutes les 10 min · case 1 ' + 'à ' + fmtTime(START, true);
 })();
