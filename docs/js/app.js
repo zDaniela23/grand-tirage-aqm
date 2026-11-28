@@ -74,6 +74,17 @@
   function icon(name, cls) { return '<svg class="' + (cls || 'ico') + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + ICONS[name] + '</svg>'; }
   var LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/></svg>';
 
+  // ---------- Les 3 calendriers (numéro du tirage → marque) ----------
+  // slot = colonne à l'écran : Lindt à gauche, Ferrero au centre (surélevé), Kinder à droite.
+  var CALS = {
+    1: { name: 'Kinder', aura: '#6fa8e8', ring: 'rgba(111,168,232,.28)', glow: 22, img: 'cal-kinder.webp', slot: 3 },
+    2: { name: 'Lindt', aura: '#5fbf93', ring: 'rgba(95,191,147,.3)', glow: 30, img: 'cal-lindt.webp', slot: 1 },
+    3: { name: 'Ferrero', aura: '#e6c06a', ring: 'rgba(230,192,106,.38)', glow: 44, img: 'cal-ferrero.webp', slot: 2 }
+  };
+  function cal(n) { return CALS[n] || CALS[1]; }
+  function aura(el, c) { el.style.setProperty('--aura', c.aura); el.style.setProperty('--ring', c.ring); el.style.setProperty('--glow', c.glow + 'px'); el.classList.add('ph-aura'); return el; }
+  function calTag(c, cls) { return h('span', { class: 'cal-tag ' + (cls || ''), style: 'color:' + c.aura, text: c.name }); }
+
   // ---------- Photos ----------
   var EXT = ['jpg', 'jpeg', 'png', 'webp'], PHOTO_EXT = {}; // mémorise l'extension trouvée pour chaque photo
   function photo(p, cls, base) {
@@ -95,6 +106,7 @@
     this.opts = opts;
     this.now = opts.now || function () { return new Date(); };
     this.base = opts.photoBase || 'photos/';
+    this.imgBase = opts.imgBase || this.base.replace(/photos\/$/, 'img/');
     this.people = root.AQM_PARTICIPANTS;
     this.byId = {};
     var self = this;
@@ -183,30 +195,34 @@
     if (s === 0 && !this._zero) { this._zero = true; var self = this; setTimeout(function () { self._zero = false; self.load(); }, 1500); }
   };
 
+  var STAR4 = 'polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)';
   App.prototype.renderGrid = function () {
     var grid = document.getElementById('grid'); if (!grid) return;
     var self = this;
     grid.innerHTML = '';
     for (var day = FIRST; day <= LAST; day++) (function (day) {
-      var st = self.stateOf(day), ic = ICON_ORDER[(day * 5) % ICON_ORDER.length];
+      var cols = root.innerWidth >= 900 ? 6 : root.innerWidth < 360 ? 3 : 4;
+      var st = self.stateOf(day), row = cols % 2 ? 0 : Math.floor((day - 1) / cols); // damier or / nuit
       var labels = { open: 'Voir les gagnants', today: 'Ouverture à 9 h', drawing: 'Ouverture…', pending: 'Ouverture…', locked: 'Verrouillée' };
-      var cell = h('button', { class: 'case case-' + st.s + ' tone-' + (day % 3), type: 'button', 'aria-label': 'Jour ' + day + ' — ' + longDate(day) + ' — ' + labels[st.s] });
+      var kind = st.s === 'open' ? 'open' : st.s === 'locked' ? 'locked' : 'today';
+      var cell = h('button', { class: 'case case-' + kind + (kind === 'locked' ? ((day + row) % 2 === 0 ? ' tone-gold' : ' tone-night') : ''), type: 'button', 'aria-label': 'Jour ' + day + ' — ' + longDate(day) + ' — ' + labels[st.s] });
       var inner = h('span', { class: 'case-inner' });
-      inner.appendChild(h('span', { class: 'case-ribbon', 'aria-hidden': 'true' }));
-      inner.appendChild(h('span', { class: 'case-icon', html: icon(ic), 'aria-hidden': 'true' }));
-      inner.appendChild(h('span', { class: 'case-num', text: String(day) }));
-      if (st.s === 'open' && !self.isSeen(st.draw.date)) {
-        cell.classList.add('case-new');
-        inner.appendChild(h('span', { class: 'case-hint', text: '🎁 À ouvrir !' }));
-      } else if (st.s === 'open') {
-        var faces = h('span', { class: 'case-faces' });
-        st.draw.winners.forEach(function (w) { faces.appendChild(photo(self.person(w.participantId), 'ph-xs', self.base)); });
-        inner.appendChild(faces);
-        if (st.draw.winners.some(function (w) { return w.participantId === JEROME; })) inner.appendChild(h('span', { class: 'case-star', text: '★', title: 'Jour de légende' }));
-      } else if (st.s === 'locked') {
-        inner.appendChild(h('span', { class: 'case-lock', html: LOCK }));
+      if (kind === 'open') {
+        var fresh = !self.isSeen(st.draw.date);
+        if (fresh) cell.classList.add('case-new');
+        inner.appendChild(h('span', { class: 'co-frame', 'aria-hidden': 'true' }));
+        inner.appendChild(h('span', { class: 'co-arc', 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')]));
+        inner.appendChild(h('span', { class: 'co-star a', 'aria-hidden': 'true' }));
+        inner.appendChild(h('span', { class: 'co-star b', 'aria-hidden': 'true' }));
+        inner.appendChild(h('span', { class: 'case-num', text: String(day) }));
+        inner.appendChild(h('span', { class: 'case-lbl', text: fresh ? 'À ouvrir !' : 'Ouverte' }));
       } else {
-        inner.appendChild(h('span', { class: 'case-hint', text: labels[st.s] }));
+        inner.appendChild(h('span', { class: 'case-ribbon', 'aria-hidden': 'true' }));
+        inner.appendChild(h('span', { class: 'case-medal' }, [h('span', { class: 'case-num', text: String(day) })]));
+        if (kind === 'today') {
+          var pill = st.s === 'today' ? (self.opts.whenText ? self.when(day).replace(/^à /, '') : '9 h') : '…';
+          inner.appendChild(h('span', { class: 'case-pill' }, [h('span', { text: pill })]));
+        }
       }
       inner.appendChild(h('span', { class: 'case-shine', 'aria-hidden': 'true' }));
       cell.appendChild(inner);
@@ -242,8 +258,8 @@
       var card = h('article', { class: 'hist-card' });
       card.appendChild(h('header', {}, [
         h('span', { class: 'hist-day', text: String(d.day) }),
-        h('div', {}, [h('h3', { text: longDate(d.day) }), h('p', { class: 'hist-meta', text: 'Tirage de 9 h' })]),
-        h('button', { class: 'btn btn-sm ' + (self.isSeen(d.date) ? 'btn-ghost' : 'btn-gold'), type: 'button', text: self.isSeen(d.date) ? '▶ Revoir' : '🎁 Ouvrir', onclick: function () { self.reveal(d); } })
+        h('div', {}, [h('h3', { text: longDate(d.day) })]),
+        h('button', { class: 'btn btn-sm ' + (self.isSeen(d.date) ? 'btn-ghost' : 'btn-gold'), type: 'button', text: self.isSeen(d.date) ? 'Revoir' : 'Ouvrir', onclick: function () { self.reveal(d); } })
       ]));
       if (!self.isSeen(d.date)) {
         card.classList.add('hist-new');
@@ -252,9 +268,10 @@
         return;
       }
       var row = h('ol', { class: 'hist-winners' });
-      d.winners.forEach(function (w) {
+      d.winners.slice().sort(function (a, b) { return a.calendar - b.calendar; }).forEach(function (w) {
         var p = self.person(w.participantId);
-        row.appendChild(h('li', { class: p.id === JEROME ? 'is-champion' : '' }, [photo(p, 'ph-md', self.base), h('strong', { text: p.name }), h('span', { text: 'Calendrier ' + w.calendar })]));
+        var c = cal(w.calendar);
+        row.appendChild(h('li', { class: p.id === JEROME ? 'is-champion' : '' }, [aura(photo(p, 'ph-md', self.base), c), h('strong', { text: p.name }), calTag(c)]));
       });
       card.appendChild(row);
       box.appendChild(card);
@@ -312,15 +329,21 @@
     var giftsRow = h('div', { class: 'gifts' });
     var gifts = draw.winners.slice().sort(function (a, b) { return a.calendar - b.calendar; }).map(function (w, i) {
       var p = self.person(w.participantId);
-      var g = h('div', { class: 'gift gift-' + i + (p.id === JEROME ? ' gift-champion' : '') }, [
+      var c = cal(w.calendar);
+      var g = h('div', { class: 'gift gift-' + i + ' slot-' + c.slot + (p.id === JEROME ? ' gift-champion' : ''), style: 'grid-column:' + c.slot }, [
         h('div', { class: 'gift-box', 'aria-hidden': 'true' }, [
           h('span', { class: 'gift-lid' }, [h('span', { class: 'gift-bow' }, [h('i'), h('i')])]),
           h('span', { class: 'gift-body' }),
           h('span', { class: 'gift-ribbon' })
         ]),
         h('div', { class: 'gift-light', 'aria-hidden': 'true' }),
-        h('div', { class: 'winner' }, [photo(p, 'ph-win', self.base), h('strong', { class: 'winner-name', text: p.name }), h('span', { class: 'winner-cal', text: '🍫 Calendrier ' + w.calendar })]),
-        h('span', { class: 'gift-label', text: 'Calendrier ' + w.calendar })
+        h('div', { class: 'winner' }, [
+          aura(photo(p, 'ph-win', self.base), c),
+          h('strong', { class: 'winner-name', text: p.name }),
+          h('span', { class: 'winner-calimg', style: '--ring:' + c.ring }, [h('img', { src: self.imgBase + c.img, alt: 'Calendrier ' + c.name, decoding: 'async' })]),
+          calTag(c, 'winner-cal')
+        ]),
+        h('span', { class: 'gift-label', style: 'color:' + c.aura, text: c.name })
       ]);
       giftsRow.appendChild(g);
       return { el: g, p: p, w: w };
@@ -348,7 +371,8 @@
         g.el.classList.remove('shake', 'mystery'); g.el.classList.add('open');
         SND() && SND().pop();
         var r = g.el.getBoundingClientRect();
-        FX().confetti({ x: r.left + r.width / 2, y: r.top + r.height * 0.4, count: 70, power: 11, spread: 1.6, palette: star ? 'or' : 'noel' });
+        FX().confetti({ x: r.left + r.width / 2, y: r.top + r.height * 0.4, count: g.w.calendar === 3 ? 110 : 70, power: 11, spread: 1.6, palette: star || g.w.calendar === 3 ? 'or' : 'noel' });
+        FX().ring && FX().ring(r.left + r.width / 2, r.top + r.height * 0.35, cal(g.w.calendar).aura);
         FX().sparkle(r.left + r.width / 2, r.top + r.height * 0.35, { count: 30 });
         return wait(1250, run);
       }
@@ -391,40 +415,41 @@
     '<path d="M30 22c-6-10-18-12-26-8 4 1 4 5 8 5-3 2-2 5-6 7 8 3 18 1 24-4z"/><path d="M34 22c6-10 18-12 26-8-4 1-4 5-8 5 3 2 2 5 6 7-8 3-18 1-24-4z"/></g>' +
     '<g fill="#fff2b8" stroke="#7a4d0c" stroke-width="1.2"><circle cx="28" cy="25" r="4.2"/><circle cx="36" cy="25" r="4.2"/><circle cx="32" cy="31" r="4.2"/></g></svg>';
   var STAR_TOP = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5 11.5 12.5 1.2-9.4 8.3 2.8 12.3L20 29l-10.9 6.3 2.8-12.3-9.4-8.3L15 13.5z" fill="#fff6cf" stroke="#8a5a12" stroke-width="1.6"/></svg>';
-  var STATS = [['VITESSE', '99'], ['DSS', '92'], ['SQL', '98'], ['PPT', '92'], ['COPILOT', '95'], ['PYTHON', '46']], RATING = '94';
+  var STATS_L = [['99', 'VIT'], ['92', 'DSS'], ['98', 'SQL']], STATS_R = [['97', 'PHY'], ['95', 'COPILOT'], ['46', 'PYTHON']], RATING = '94', RATING_LBL = 'AURA';
 
   function cutout(p, base) {
     // Photo détourée de Jérôme ; à défaut, la photo normale.
-    var wrap = h('div', { class: 'fut-photo' });
-    var img = h('img', { class: 'fut-cutout', alt: p.name, decoding: 'async' });
+    var wrap = h('div', { class: 'f-photo' }, [h('div', { class: 'f-halo', 'aria-hidden': 'true' })]);
+    var img = h('img', { class: 'f-cutout', alt: p.name, decoding: 'async' });
     img.onerror = function () { img.remove(); wrap.appendChild(photo(p, 'ph-card', base)); };
     img.src = base + p.id + '-detoure.webp';
     wrap.appendChild(img);
     return wrap;
   }
+  function statCol(list) {
+    return h('div', { class: 'f-col' }, list.map(function (st) { return h('span', {}, [h('b', { text: st[0] }), st[1]]); }));
+  }
 
+  // Carte FUT « Nuit & feuille d'or » (316 × 470, mise à l'échelle selon l'écran)
   function futCard(p, calendar, day, base) {
-    var stats = h('div', { class: 'fut-stats' });
-    STATS.forEach(function (st) { stats.appendChild(h('span', {}, [h('b', { text: st[1] }), ' ' + st[0]])); });
+    var layers = function (cls) { return h('div', { class: 'f-shape ' + cls }); };
     var front = h('div', { class: 'fut-face fut-front' }, [
-      h('div', { class: 'fut-pattern', 'aria-hidden': 'true' }),
-      h('div', { class: 'fut-halo', 'aria-hidden': 'true' }),
-      h('span', { class: 'fut-star', html: STAR_TOP }),
-      h('div', { class: 'fut-side' }, [
-        h('span', { class: 'fut-rating', text: RATING }),
-        h('span', { class: 'fut-pos', text: 'LÉG' }),
-        h('span', { class: 'fut-crest', html: CREST }),
-        h('span', { class: 'fut-gift', text: '🎁 ' + calendar })
-      ]),
-      h('span', { class: 'fut-holly', html: HOLLY }),
-      cutout(p, base),
-      h('div', { class: 'fut-name', text: p.name.toUpperCase() }),
-      stats,
-      h('div', { class: 'fut-foot', text: '✦ ÉDITION NOËL ✦ ' + (day ? 'JOUR ' + day : '2026') }),
-      h('div', { class: 'fut-shine', 'aria-hidden': 'true' })
+      layers('f-l1'), layers('f-l2'), layers('f-l3'), layers('f-l4'),
+      h('div', { class: 'f-shape f-in' }, [
+        cutout(p, base),
+        h('div', { class: 'f-rate' }, [h('span', { class: 'f-rate-n', text: RATING }), h('span', { class: 'f-rate-l', text: RATING_LBL })]),
+        h('div', { class: 'f-band' }, [h('i', { class: 'f-bl' }), h('i', { class: 'f-dm' }), h('span', { text: p.name.toUpperCase() }), h('i', { class: 'f-dm' }), h('i', { class: 'f-bl' })]),
+        h('div', { class: 'f-stats' }, [statCol(STATS_L), h('span', { class: 'f-sep', 'aria-hidden': 'true' }), statCol(STATS_R)]),
+        h('div', { class: 'f-orn', 'aria-hidden': 'true' }, [h('i', { class: 'ln' }), h('i', { class: 's8' }), h('i', { class: 's13' }), h('i', { class: 's8' }), h('i', { class: 'ln' })]),
+        h('span', { class: 'fut-shine', 'aria-hidden': 'true' })
+      ])
     ]);
-    var back = h('div', { class: 'fut-face fut-back', 'aria-hidden': 'true' }, [h('div', { class: 'fut-pattern' }), h('span', { html: CREST })]);
-    return h('div', { class: 'fut-wrap' }, [h('div', { class: 'fut-glow', 'aria-hidden': 'true' }), h('div', { class: 'fut-card', role: 'img', 'aria-label': 'Carte légende de ' + p.name + ', note ' + RATING }, [front, back])]);
+    var back = h('div', { class: 'fut-face fut-back', 'aria-hidden': 'true' }, [layers('f-l1'), layers('f-l2'), layers('f-l3'), layers('f-l4'), h('div', { class: 'f-shape f-in f-backin' }, [h('span', { html: CREST })])]);
+    var wrap = h('div', { class: 'fut-wrap' }, [h('div', { class: 'fut-glow', 'aria-hidden': 'true' }), h('div', { class: 'fut-card', role: 'img', 'aria-label': 'Carte de ' + p.name + ', note ' + RATING + ' ' + RATING_LBL }, [front, back])]);
+    var s = Math.min(1, (root.innerHeight * 0.56) / 470, (root.innerWidth * 0.84) / 316);
+    return h('div', { class: 'fut-holder', style: 'width:' + Math.round(316 * s) + 'px;height:' + Math.round(470 * s) + 'px' }, [
+      h('div', { class: 'fut-scale', style: 'transform:scale(' + s.toFixed(3) + ')' }, [wrap])
+    ]);
   }
 
   App.prototype.jeromeShow = function (p, calendar, run, day) {
@@ -451,12 +476,14 @@
       var card = futCard(p, calendar, day, self.base);
       var name = h('h2', { class: 'js-name', text: 'JÉRÔME !!!' });
       var msg = h('p', { class: 'js-msg', 'aria-live': 'polite' });
-      var cal = h('p', { class: 'js-cal', text: 'remporte le chocolat du Calendrier ' + calendar + ' ! 🍫' });
+      var cal = h('p', { class: 'js-cal', text: 'remporte le chocolat ' + CALS[calendar].name + ' !' });
       var content = h('div', { class: 'js-content' }, [kicker, clue, card, name, msg, cal]);
-      var tick = 'JÉRÔME ★ NOTE ' + RATING + ' ★ ÉDITION NOËL ★ CHAMPION DU JOUR ★ AQM ★ ';
+      var tick = 'JÉRÔME ★ ' + RATING + ' ' + RATING_LBL + ' ★ CHAMPION DU JOUR ★ AQM ★ ';
       var ticker = h('div', { class: 'js-ticker', 'aria-hidden': 'true' }, [h('span', { text: tick + tick + tick })]);
       show.appendChild(h('div', { class: 'js-sky', 'aria-hidden': 'true' }));
-      show.appendChild(beams); show.appendChild(smoke); show.appendChild(crowd);
+      var jsnow = h('div', { class: 'js-snow', 'aria-hidden': 'true' });
+      show.appendChild(beams); show.appendChild(smoke); show.appendChild(crowd); show.appendChild(jsnow);
+      show.appendChild(h('div', { class: 'js-garland', 'aria-hidden': 'true' }));
       show.appendChild(pack); show.appendChild(content); show.appendChild(ticker);
       show.appendChild(h('div', { class: 'js-whiteflash', 'aria-hidden': 'true' }));
       document.body.appendChild(show);
@@ -492,7 +519,7 @@
       var T = 3400;
       later(function () { show.classList.add('s1'); SND() && SND().drumroll(4.6); }, T);
       later(function () { showClue('ÉQUIPE', '', CREST); }, T + 1750);
-      later(function () { showClue('POSTE', 'LÉGENDE'); }, T + 2750);
+      later(function () { showClue('POSTE', RATING_LBL); }, T + 2750);
       later(function () { showClue('NOTE', RATING, null, true); }, T + 3750);
       later(function () { // ---- Phase 2 : LA CARTE ----
         clue.classList.remove('on');
@@ -506,7 +533,7 @@
         FX().fireworks(10000);
       }, T + 4900);
       later(function () { document.body.classList.remove('quake'); }, T + 5700);
-      later(function () { show.classList.add('s3'); FX().sparkle(root.innerWidth / 2, root.innerHeight * 0.4, { count: 120, power: 10 }); }, T + 6000);
+      later(function () { show.classList.add('s3'); snow(jsnow, lite ? 10 : 22); FX().sparkle(root.innerWidth / 2, root.innerHeight * 0.4, { count: 120, power: 10 }); }, T + 6000);
       var mi = 0;
       function cycle() { msg.classList.remove('pop'); void msg.offsetWidth; msg.textContent = MESSAGES[mi % MESSAGES.length]; msg.classList.add('pop'); mi++; later(cycle, 1700); }
       later(cycle, T + 6500);
@@ -529,6 +556,9 @@
       container.appendChild(s);
     }
   }
+
+  var SPK_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
+  var SPK_ON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 
   // ---------- Onglets ----------
   function setupTabs() {
@@ -570,7 +600,7 @@
     snow(document.querySelector('.page-snow'), FX() && FX().lite ? 12 : 36);
     var soundBtn = document.getElementById('sound');
     if (soundBtn && SND()) {
-      var upd = function (on) { soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); soundBtn.querySelector('.lbl').textContent = on ? 'Son activé' : 'Activer le son'; soundBtn.querySelector('.ic').textContent = on ? '🔊' : '🔇'; };
+      var upd = function (on) { soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); soundBtn.querySelector('.lbl').textContent = on ? 'Son activé' : 'Activer le son'; soundBtn.querySelector('.ic').innerHTML = on ? SPK_ON : SPK_OFF; };
       SND().onChange(upd); upd(false);
       soundBtn.addEventListener('click', function () { SND().toggle(); });
     }
@@ -591,6 +621,8 @@
       setTimeout(function () { app.load().then(poll, poll); }, Math.max(1000, wait));
     })();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) app.load(); });
+    var lastCols = root.innerWidth >= 900 ? 6 : root.innerWidth < 360 ? 3 : 4;
+    root.addEventListener('resize', function () { var c = root.innerWidth >= 900 ? 6 : root.innerWidth < 360 ? 3 : 4; if (c !== lastCols) { lastCols = c; app.renderGrid(); } });
     return app;
   }
 

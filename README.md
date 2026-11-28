@@ -1,5 +1,7 @@
 # 🎄 Le Grand Tirage de Noël de l'équipe AQM
 
+> Direction artistique « Nuit & feuille d'or ». Les 3 calendriers : **n° 1 = Kinder**, **n° 2 = Lindt**, **n° 3 = Ferrero** (images dans `docs/img/`). À l'écran : Lindt à gauche, Ferrero au centre, Kinder à droite.
+
 Un calendrier de l'Avent en ligne pour l'équipe AQM. **Du 1er au 24 décembre 2026**, trois calendriers de l'Avent sont à gagner chaque jour parmi les **13 participants**. Le résultat du jour s'ouvre **à 9 h 00 précises (heure de Paris)**, au même instant et à l'identique pour tout le monde, sur ordinateur comme sur téléphone, avec un simple lien ou un QR code.
 
 Et quand **Jérôme** gagne… c'est la finale de Coupe du monde. 🏆🎆

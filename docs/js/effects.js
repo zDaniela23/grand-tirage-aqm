@@ -11,9 +11,9 @@
   var MAX = function () { return reduce ? 120 : lite ? 300 : 1100; };
 
   var PALETTES = {
-    noel: ['#c9a24a', '#e8cf8a', '#8b2335', '#f7f0e1', '#1f5a40', '#b8322f'],
+    noel: ['#c9a45c', '#f0dca8', '#d9b872', '#f6f0e8', '#735b81', '#9a7535'],
     or: ['#ffd76a', '#f5c542', '#fff1b8', '#e0a526', '#ffffff', '#c81d25', '#ff3b3b'],
-    feu: ['#ffd76a', '#ff5a5f', '#ffffff', '#7bdcff', '#ffb347', '#ff2e63', '#b6ff6a']
+    feu: ['#ffe39a', '#f0dca8', '#fffaf2', '#e6c06a', '#d9b872', '#b48ad0', '#fff4d6']
   };
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[(Math.random() * a.length) | 0]; }
@@ -78,6 +78,15 @@
     }
     if (root.AQM_SOUND) root.AQM_SOUND.boom();
   }
+  // Onde d'aura : anneau d'étincelles de la couleur du calendrier
+  function ring(x, y, color) {
+    start();
+    var n = room(lite ? 26 : 48);
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * 6.283, v = lite ? 4.2 : 5;
+      parts.push({ t: 's', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: i % 3 ? color : '#fff6d8', life: 46, max: 46, g: 0, size: lite ? 2 : 2.4 });
+    }
+  }
   function launch(palette) {
     start();
     rockets.push({ x: rnd(W * 0.12, W * 0.88), y: H + 10, vx: rnd(-1.2, 1.2), vy: -rnd(H / 75, H / 58), ty: rnd(H * 0.12, H * 0.45), p: palette || 'feu' });
@@ -133,5 +142,5 @@
     else ctx.clearRect(0, 0, W, H);
   }
 
-  root.AQM_FX = { confetti: confetti, rain: rain, sparkle: sparkle, explode: function (x, y, p) { start(); explode(x, y, p); }, fireworks: fireworks, stop: stop, reduced: reduce, lite: lite };
+  root.AQM_FX = { confetti: confetti, rain: rain, sparkle: sparkle, explode: function (x, y, p) { start(); explode(x, y, p); }, ring: ring, fireworks: fireworks, stop: stop, reduced: reduce, lite: lite };
 })(window);
