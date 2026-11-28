@@ -76,7 +76,6 @@
       var a = (i / n) * 6.28 + rnd(-0.05, 0.05), v = ring ? rnd(5.5, 6.2) : rnd(1, 7);
       parts.push({ t: 's', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: i % 3 ? c1 : c2, life: rnd(55, 95), max: 95, g: 0.06, size: rnd(1.4, 2.8), glitter: Math.random() < 0.3 });
     }
-    if (root.AQM_SOUND) root.AQM_SOUND.boom();
   }
   // Onde d'aura : anneau d'étincelles de la couleur du calendrier
   function ring(x, y, color) {

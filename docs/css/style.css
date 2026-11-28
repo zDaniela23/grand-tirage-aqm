@@ -825,3 +825,24 @@ html.lite .fut-wrap { filter: drop-shadow(0 0 18px rgba(230,192,106,.45)); }
 .hero { padding-top: 96px; }
 @media (min-width: 600px) { .hero { padding-top: 70px; } }
 html.lite .gift.open .ph-win.ph-aura, html.lite .s3 .f-halo { animation: none; }
+
+/* ---------- Ajustements v5 ---------- */
+/* Décompte plus grand */
+.status { max-width: 540px; padding: 24px 16px 22px; }
+.status-main { font-size: clamp(1.4rem, 6vw, 1.8rem); }
+.countdown { gap: clamp(8px, 2.6vw, 14px); margin: 18px 0 10px; }
+.cd-box { min-width: clamp(78px, 22vw, 120px); padding: 14px 6px 12px; border-radius: 14px; }
+.cd-num { font-size: clamp(3.1rem, 14vw, 5.2rem); }
+.cd-lbl { font-size: clamp(.7rem, 2.8vw, .86rem); }
+.status-sub { font-size: 14px; }
+/* Carte FUT : photo décalée vers la droite, carte un peu plus basse à la fin */
+.f-cutout { left: 58px; }
+.js-content { padding-top: 56px; }
+/* Drapeau (nationalité) */
+.js-clue.flag .js-clue-value svg { width: clamp(130px, 40vmin, 210px); height: auto; border-radius: 8px; box-shadow: 0 0 0 3px #f0dca8, 0 0 34px rgba(255,210,110,.6); filter: none; }
+html.lite .js-clue.flag .js-clue-value svg { box-shadow: 0 0 0 3px #f0dca8; }
+/* Bandeau démo aux couleurs de la DA */
+.demo-bar { background: linear-gradient(90deg, #2c2228, #3a2f36 50%, #2c2228); border-bottom: 1px solid rgba(217,184,114,.55); color: var(--or-3); font-family: var(--sans); font-weight: 600; letter-spacing: .04em; }
+body.demo .hero { padding-top: 150px; }
+body.demo .sound-btn, body.demo .reveal-close { top: 92px; }
+@media (min-width: 600px) { body.demo .hero { padding-top: 110px; } body.demo .sound-btn, body.demo .reveal-close { top: 56px; } }
