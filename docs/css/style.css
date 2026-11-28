@@ -567,3 +567,10 @@ body:has(.jerome-show) .sound-btn { bottom: auto; }
 @media (max-width: 520px) { .sound-btn .lbl { display: none; } .sound-btn { padding: 10px 12px; } }
 .toast { bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 30px); opacity: 0; visibility: hidden; transition: transform .35s cubic-bezier(.2,.8,.2,1.2), opacity .3s, visibility 0s .35s; }
 .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .35s cubic-bezier(.2,.8,.2,1.2), opacity .3s; }
+
+/* ---------- Version démo ---------- */
+.demo-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1700; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 6px 10px; background: repeating-linear-gradient(45deg, #3b1f6e 0 14px, #2e1858 14px 28px); color: #fff; font-size: .78rem; font-weight: 700; text-align: center; }
+.demo-bar button { font: inherit; font-size: .74rem; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.12); color: #fff; cursor: pointer; margin-left: 4px; }
+body.demo .hero { padding-top: 124px; }
+body.demo .sound-btn, body.demo .reveal-close { top: 96px; }
+@media (min-width: 600px) { body.demo .sound-btn, body.demo .reveal-close { top: 52px; } body.demo .hero { padding-top: 96px; } }

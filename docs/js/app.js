@@ -91,6 +91,7 @@
 
   // ---------- Application ----------
   function App(opts) {
+    this.scale = opts.timeScale || 1; // > 1 en version démo (temps accéléré)
     this.opts = opts;
     this.now = opts.now || function () { return new Date(); };
     this.base = opts.photoBase || 'photos/';
@@ -105,6 +106,7 @@
     try { this.seen = JSON.parse(root.localStorage.getItem(this.seenKey) || '{}') || {}; } catch (e) { this.seen = {}; }
   }
 
+  App.prototype.when = function (day) { return this.opts.whenText ? this.opts.whenText(day) : 'le ' + longDate(day) + ' à 9 h'; };
   App.prototype.person = function (id) { return this.byId[id] || { id: id, name: id }; };
 
   App.prototype.load = function () {
@@ -142,16 +144,16 @@
     var now = this.now(), p = paris(now), msg, sub = '', target = null, label = '';
     var first = scheduled(FIRST), last = scheduled(LAST);
     if (this.error && !this.loaded && now >= first) { msg = 'Connexion aux résultats impossible'; sub = 'Vérifiez votre connexion, nouvel essai automatique…'; }
-    else if (now < first) { msg = 'Ouverture du calendrier'; label = 'Premier tirage le mardi 1er décembre à 9 h'; target = first; }
+    else if (now < first) { msg = 'Ouverture du calendrier'; label = 'Premier tirage ' + this.when(FIRST); target = first; }
     else if (p.date > ds(LAST)) { msg = 'Le Grand Tirage 2026 est terminé !'; sub = 'Merci à toute l\'équipe AQM. Joyeuses fêtes ! 🎄'; }
     else {
       var today = p.day, st = this.stateOf(today);
       if (st.s === 'open') {
-        msg = 'Le tirage du ' + longDate(today) + ' est ouvert ! 🎁';
-        if (today < LAST) { target = scheduled(today + 1); label = 'Prochain tirage demain à 9 h'; }
+        msg = this.opts.whenText ? 'La case ' + today + ' est ouverte ! 🎁' : 'Le tirage du ' + longDate(today) + ' est ouvert ! 🎁';
+        if (today < LAST) { target = scheduled(today + 1); label = this.opts.whenText ? 'Prochaine case ' + this.when(today + 1) : 'Prochain tirage demain à 9 h'; }
         else sub = 'C\'était le dernier tirage !';
       } else if (st.s === 'drawing') { msg = 'Ouverture du tirage du jour…'; sub = this.unlockIssue ? 'Connexion en cours, nouvel essai automatique dans quelques secondes.' : 'Le résultat arrive dans quelques secondes…'; }
-      else { msg = 'Tirage du jour à 9 h'; label = 'Aujourd\'hui, ' + longDate(today); target = scheduled(today); }
+      else { msg = this.opts.whenText ? 'Prochaine case' : 'Tirage du jour à 9 h'; label = this.opts.whenText ? 'Ouverture ' + this.when(today) : 'Aujourd\'hui, ' + longDate(today); target = scheduled(today); }
     }
     this.countTarget = target;
     box.innerHTML = '';
@@ -170,7 +172,7 @@
   // Mise à jour du décompte chaque seconde (sans redessiner la page)
   App.prototype.tickCountdown = function () {
     if (!this.countTarget) return;
-    var s = Math.max(0, Math.floor((this.countTarget - this.now()) / 1000));
+    var s = Math.max(0, Math.floor((this.countTarget - this.now()) / 1000 / this.scale));
     var v = { j: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
     [].forEach.call(document.querySelectorAll('.cd-num'), function (n) {
       var t = pad(v[n.getAttribute('data-u')]);
@@ -212,7 +214,7 @@
         if (st.s === 'open') self.reveal(st.draw);
         else {
           cell.classList.remove('nope'); void cell.offsetWidth; cell.classList.add('nope');
-          self.toast(st.s === 'locked' ? 'Patience ! Cette case s\'ouvrira le ' + longDate(day) + ' à 9 h.' : st.s === 'today' ? 'Le résultat s\'ouvre à 9 h précises, heure de Paris.' : 'Ouverture en cours, encore quelques secondes…');
+          self.toast(st.s === 'locked' ? 'Patience ! Cette case s\'ouvrira ' + self.when(day) + '.' : st.s === 'today' ? (self.opts.whenText ? 'Ouverture ' + self.when(day) + '.' : 'Le résultat s\'ouvre à 9 h précises, heure de Paris.') : 'Ouverture en cours, encore quelques secondes…');
         }
       });
       grid.appendChild(cell);
@@ -582,10 +584,10 @@
       var now = app.now(), p = paris(now), wait = 300000;
       if (p.year === YEAR && p.month === MONTH && p.day >= FIRST && p.day <= LAST) {
         var t = scheduled(p.day);
-        if (now < t) wait = Math.min(wait, t - now + 2500);
+        if (now < t) wait = Math.min(wait, (t - now) / app.scale + 2500);
         else if (!app.draws[p.date]) wait = 12000;
-        else if (p.day < LAST) wait = Math.min(wait, scheduled(p.day + 1) - now + 2500);
-      } else if (now < scheduled(FIRST)) wait = Math.min(wait, scheduled(FIRST) - now + 2500);
+        else if (p.day < LAST) wait = Math.min(wait, (scheduled(p.day + 1) - now) / app.scale + 2500);
+      } else if (now < scheduled(FIRST)) wait = Math.min(wait, (scheduled(FIRST) - now) / app.scale + 2500);
       setTimeout(function () { app.load().then(poll, poll); }, Math.max(1000, wait));
     })();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) app.load(); });
