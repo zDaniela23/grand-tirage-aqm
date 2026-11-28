@@ -414,9 +414,6 @@
   var HOLLY = '<svg viewBox="0 0 64 40" aria-hidden="true"><g fill="#7a4d0c" opacity=".85">' +
     '<path d="M30 22c-6-10-18-12-26-8 4 1 4 5 8 5-3 2-2 5-6 7 8 3 18 1 24-4z"/><path d="M34 22c6-10 18-12 26-8-4 1-4 5-8 5 3 2 2 5 6 7-8 3-18 1-24-4z"/></g>' +
     '<g fill="#fff2b8" stroke="#7a4d0c" stroke-width="1.2"><circle cx="28" cy="25" r="4.2"/><circle cx="36" cy="25" r="4.2"/><circle cx="32" cy="31" r="4.2"/></g></svg>';
-  var FLAG_PT = '<svg viewBox="0 0 60 40" role="img" aria-label="Portugal"><rect width="60" height="40" fill="#da291c"/><rect width="24" height="40" fill="#046a38"/>' +
-    '<circle cx="24" cy="20" r="8.2" fill="none" stroke="#ffe900" stroke-width="2.2"/><path d="M19.6 14.5h8.8v7.2c0 3-2 4.8-4.4 5.6-2.4-.8-4.4-2.6-4.4-5.6z" fill="#fff" stroke="#da291c" stroke-width="1"/>' +
-    '<g fill="#002d72"><rect x="22.9" y="16.2" width="2.2" height="3"/><rect x="22.9" y="21.2" width="2.2" height="3"/><rect x="20.7" y="18.7" width="2.2" height="3"/><rect x="25.1" y="18.7" width="2.2" height="3"/></g></svg>';
   var STAR_TOP = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5 11.5 12.5 1.2-9.4 8.3 2.8 12.3L20 29l-10.9 6.3 2.8-12.3-9.4-8.3L15 13.5z" fill="#fff6cf" stroke="#8a5a12" stroke-width="1.6"/></svg>';
   var STATS_L = [['99', 'VIT'], ['92', 'DSS'], ['98', 'SQL']], STATS_R = [['97', 'PHY'], ['95', 'COPILOT'], ['46', 'PYTHON']], RATING = '94', RATING_LBL = 'AURA';
 
@@ -477,7 +474,7 @@
       var clue = h('div', { class: 'js-clue', 'aria-hidden': 'true' }, [h('span', { class: 'js-clue-label' }), h('span', { class: 'js-clue-value' })]);
       var card = futCard(p, calendar, day, self.base);
       var name = h('h2', { class: 'js-name', text: 'JÉRÔME !!!' });
-      var content = h('div', { class: 'js-content' }, [clue, card, name]);
+      var content = h('div', { class: 'js-content' }, [clue, card]);
       var tick = 'JÉRÔME ★ ' + RATING + ' ' + RATING_LBL + ' ★ CHAMPION DU JOUR ★ AQM ★ ';
       show.appendChild(h('div', { class: 'js-sky', 'aria-hidden': 'true' }));
       var jsnow = h('div', { class: 'js-snow', 'aria-hidden': 'true' });
@@ -517,15 +514,15 @@
       // ---- Phase 1 : le stade s'allume ----
       var T = 3400;
       later(function () { show.classList.add('s1'); SND() && SND().drumroll(4.6); }, T);
-      later(function () { showClue('NATIONALITÉ', '', FLAG_PT, false, 'flag'); }, T + 500);
-      later(function () { showClue('ÉQUIPE', '', CREST); }, T + 1750);
-      later(function () { showClue('POSTE', RATING_LBL); }, T + 2750);
-      later(function () { showClue('NOTE', RATING, null, true); }, T + 3750);
+      later(function () { showClue('ÉQUIPE', '', CREST); }, T + 500);
+      later(function () { showClue('POSTE', RATING_LBL); }, T + 1600);
+      later(function () { showClue('NOTE', RATING, null, true); }, T + 2700);
+      later(function () { showClue('NATIONALITÉ', '', '<img src="' + self.imgBase + 'drapeau-portugal.svg" alt="Portugal">', false, 'flag'); }, T + 3800);
       later(function () { // ---- Phase 2 : LA CARTE ----
         clue.classList.remove('on');
         show.classList.add('s2');
         document.body.classList.add('quake');
-        SND() && (SND().fanfare(), SND().crowd(8));
+        SND() && SND().fanfare();
         var W = root.innerWidth, H = root.innerHeight;
         FX().confetti({ x: 0, y: H, angle: -Math.PI / 3, spread: 0.7, power: H / 32, count: 220, palette: 'or' });
         FX().confetti({ x: W, y: H, angle: -2 * Math.PI / 3, spread: 0.7, power: H / 32, count: 220, palette: 'or' });

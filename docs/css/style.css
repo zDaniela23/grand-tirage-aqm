@@ -846,3 +846,5 @@ html.lite .js-clue.flag .js-clue-value svg { box-shadow: 0 0 0 3px #f0dca8; }
 body.demo .hero { padding-top: 150px; }
 body.demo .sound-btn, body.demo .reveal-close { top: 92px; }
 @media (min-width: 600px) { body.demo .hero { padding-top: 110px; } body.demo .sound-btn, body.demo .reveal-close { top: 56px; } }
+.js-clue.flag .js-clue-value img { display: block; width: clamp(150px, 46vmin, 240px); height: auto; border-radius: 6px; box-shadow: 0 0 0 3px #f0dca8, 0 0 34px rgba(255,210,110,.6); }
+html.lite .js-clue.flag .js-clue-value img { box-shadow: 0 0 0 3px #f0dca8; }
