@@ -8,7 +8,7 @@
   // Mode « allégé » pour téléphones et appareils modestes : moins de particules, résolution réduite.
   var lite = (root.matchMedia && root.matchMedia('(pointer: coarse)').matches) || root.innerWidth < 760 || (nav.hardwareConcurrency || 8) <= 4;
   var small = function () { return lite || Math.min(W, H) < 700; };
-  var MAX = function () { return reduce ? 120 : lite ? 300 : 1100; };
+  var MAX = function () { return reduce ? 120 : lite ? 280 : 800; };
 
   var PALETTES = {
     noel: ['#c9a45c', '#f0dca8', '#d9b872', '#f6f0e8', '#735b81', '#9a7535'],
@@ -69,7 +69,10 @@
       parts.push({ t: 's', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: pick(colors), life: rnd(40, 80), max: 80, g: 0.05, size: rnd(1.2, 2.6) });
     }
   }
+  var lastBoom = 0;
   function explode(x, y, palette) {
+    var t = performance.now();   // son de feu d'artifice, limité pour rester propre
+    if (root.AQM_SOUND && t - lastBoom > 420) { lastBoom = t; root.AQM_SOUND.pop2(); }
     var colors = PALETTES[palette || 'feu'], c1 = pick(colors), c2 = pick(colors);
     var n = room(lite ? 42 : 110), ring = Math.random() < 0.3;
     for (var i = 0; i < n; i++) {
@@ -93,7 +96,7 @@
   function fireworks(ms, rate) {
     start();
     fwUntil = Math.max(fwUntil, performance.now() + (ms || 4000));
-    fwRate = rate || (lite ? 650 : 320);
+    fwRate = rate || (lite ? 700 : 420);
   }
   function stop() { parts = []; rockets = []; fwUntil = 0; }
 

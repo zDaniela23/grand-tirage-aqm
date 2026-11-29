@@ -74,6 +74,12 @@
       var b = tone(90, t + 0.55, 0.35, 'sine', 0.22); b.frequency.exponentialRampToValueAtTime(45, t + 0.85);
       noise(t + 0.55, 0.3, 0.09, 1800, 0.6, 'lowpass');
     },
+    pop2: function () { // détonation douce d'un feu d'artifice
+      if (!ok()) return; var t = t0();
+      var b = tone(120 + Math.random() * 40, t, 0.4, 'sine', 0.2); b.frequency.exponentialRampToValueAtTime(45, t + 0.35);
+      noise(t, 0.35, 0.07, 1400, 0.5, 'lowpass');
+      noise(t + 0.08, 0.5, 0.025, 5000, 0.8, 'highpass');
+    },
     heartbeat: function (dur) { // battements de cœur qui accélèrent
       if (!ok()) return; var t = t0(), end = t + (dur || 3), gap = 0.85;
       while (t < end) {

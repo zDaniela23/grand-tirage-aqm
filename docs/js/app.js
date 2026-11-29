@@ -217,7 +217,7 @@
         else { // case déjà découverte (ou jour passé) : les 3 gagnants
           cell.classList.add('has-faces');
           var faces = h('span', { class: 'case-faces' });
-          st.draw.winners.slice().sort(function (a, b) { return a.calendar - b.calendar; }).forEach(function (w) {
+          st.draw.winners.slice().sort(function (a, b) { return cal(a.calendar).slot - cal(b.calendar).slot; }).forEach(function (w) {
             faces.appendChild(aura(photo(self.person(w.participantId), 'ph-xs', self.base), cal(w.calendar)));
           });
           inner.appendChild(faces);
@@ -274,7 +274,7 @@
         return;
       }
       var row = h('ol', { class: 'hist-winners' });
-      d.winners.slice().sort(function (a, b) { return a.calendar - b.calendar; }).forEach(function (w) {
+      d.winners.slice().sort(function (a, b) { return cal(a.calendar).slot - cal(b.calendar).slot; }).forEach(function (w) {
         var p = self.person(w.participantId);
         var c = cal(w.calendar);
         row.appendChild(h('li', { class: p.id === JEROME ? 'is-champion' : '' }, [aura(photo(p, 'ph-md', self.base), c), h('strong', { text: p.name }), calTag(c)]));
@@ -539,40 +539,6 @@
         setTimeout(function () { show.remove(); resolve(); }, 600);
       }
 
-      // Drapeau du Portugal qui flotte : vrai drapeau (SVG) rendu net puis ondulé sur un canvas
-      function showFlag() {
-        var W = Math.round(Math.min(250, Math.max(160, Math.min(root.innerWidth, root.innerHeight) * 0.5))), H = Math.round(W * 0.75);
-        var dpr = Math.min(root.devicePixelRatio || 1, lite ? 1.5 : 2), A = 9;
-        var cv = h('canvas', { class: 'flag-canvas', role: 'img', 'aria-label': 'Drapeau du Portugal', width: String(Math.round(W * dpr)), height: String(Math.round((H + A * 2) * dpr)), style: 'width:' + W + 'px;height:' + (H + A * 2) + 'px' });
-        clue.querySelector('.js-clue-label').textContent = 'NATIONALITÉ';
-        var v = clue.querySelector('.js-clue-value'); v.innerHTML = '';
-        v.appendChild(h('div', { class: 'flag-pole-wrap' }, [h('span', { class: 'flag-pole', style: 'height:' + (H + 40) + 'px', 'aria-hidden': 'true' }), cv]));
-        clue.className = 'js-clue flag';
-        void clue.offsetWidth; clue.classList.add('on');
-        SND() && SND().boom();
-        FX().sparkle(root.innerWidth / 2, root.innerHeight * 0.45, { count: 50, power: 6 });
-        var img = new Image(), off = document.createElement('canvas'), ctx = cv.getContext('2d'), t0 = performance.now();
-        off.width = Math.round(W * dpr); off.height = Math.round(H * dpr);
-        img.onload = function () {
-          off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
-          var step = Math.max(1, Math.round(dpr)), PW = off.width, PH = off.height, amp = A * dpr;
-          (function frame(now) {
-            if (finished || run.cancelled || !cv.isConnected) return;
-            var t = (now - t0) / 1000;
-            ctx.clearRect(0, 0, cv.width, cv.height);
-            for (var x = 0; x < PW; x += step) {
-              var k = x / PW, ph = k * 5.2 - t * 6.5;
-              var y = Math.sin(ph) * amp * (0.15 + k * 0.85);          // ondulation, plus forte loin du mât
-              ctx.drawImage(off, x, 0, step, PH, x, amp + y, step + 0.6, PH);
-              var sh = Math.cos(ph) * (0.15 + k * 0.85);               // ombre / reflet des plis
-              ctx.fillStyle = sh > 0 ? 'rgba(255,255,255,' + (sh * 0.16).toFixed(3) + ')' : 'rgba(0,0,0,' + (-sh * 0.24).toFixed(3) + ')';
-              ctx.fillRect(x, amp + y, step + 0.6, PH);
-            }
-            if (t < 2.2) requestAnimationFrame(frame);
-          })(t0);
-        };
-        img.src = self.imgBase + 'drapeau-portugal.svg';
-      }
       function showClue(label, value, html, big, extra) {
         clue.querySelector('.js-clue-label').textContent = label;
         var v = clue.querySelector('.js-clue-value');
@@ -598,28 +564,21 @@
       later(function () { showClue('ÉQUIPE', '', CREST); }, T + 500);
       later(function () { showClue('POSTE', 'LÉGENDE'); }, T + 1600);
       later(function () { showClue('NOTE', RATING, null, true); }, T + 2700);
-      later(function () { showFlag(); }, T + 3800);
       later(function () { // ---- Phase 2 : LA CARTE ----
         clue.classList.remove('on');
         show.classList.add('s2');
         document.body.classList.add('quake');
-        SND() && [0, 700, 1500, 2400, 3500].forEach(function (d) { later(function () { SND().firework(); }, T + 5600 + d); }); // feux d'artifice simples, sans musique
         var W = root.innerWidth, H = root.innerHeight;
-        FX().confetti({ x: 0, y: H, angle: -Math.PI / 3, spread: 0.7, power: H / 32, count: 220, palette: 'or' });
-        FX().confetti({ x: W, y: H, angle: -2 * Math.PI / 3, spread: 0.7, power: H / 32, count: 220, palette: 'or' });
+        FX().confetti({ x: 0, y: H, angle: -Math.PI / 3, spread: 0.7, power: H / 32, count: 180, palette: 'or' });
+        FX().confetti({ x: W, y: H, angle: -2 * Math.PI / 3, spread: 0.7, power: H / 32, count: 180, palette: 'or' });
         FX().explode(W / 2, H * 0.35, 'or');
-        FX().fireworks(10000);
-      }, T + 5600);
-      later(function () { document.body.classList.remove('quake'); }, T + 6400);
-      later(function () { show.classList.add('s3'); snow(jsnow, lite ? 10 : 22); FX().sparkle(root.innerWidth / 2, root.innerHeight * 0.4, { count: 120, power: 10 }); }, T + 6700);
-      var mi = 0;
-      later(function () {
-        var W = root.innerWidth, H = root.innerHeight;
-        FX().confetti({ x: W / 2, y: H * 0.15, count: 200, power: 12, palette: 'or' });
-        FX().rain({ count: 200, palette: 'or' });
-      }, T + 8700);
-      // Impossible de passer : la cinématique se termine toute seule.
-      later(end, T + 15200);
+        FX().fireworks(5200); // chaque explosion a son petit « boum » (voir effects.js)
+      }, T + 3900);
+      later(function () { document.body.classList.remove('quake'); }, T + 4600);
+      later(function () { show.classList.add('s3'); snow(jsnow, lite ? 10 : 22); FX().sparkle(root.innerWidth / 2, root.innerHeight * 0.4, { count: 90, power: 10 }); }, T + 4900);
+      later(function () { FX().rain({ count: 140, palette: 'or' }); }, T + 6200);
+      // Impossible de passer : la cinématique se termine toute seule (carte visible ~5 s).
+      later(end, T + 10000);
     });
   };
 

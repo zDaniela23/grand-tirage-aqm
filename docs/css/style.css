@@ -891,3 +891,14 @@ html.lite .flag-wave i { animation-name: flagWaveLite; }
 @keyframes wreathGlow { 50% { filter: drop-shadow(0 0 14px rgba(240,220,168,.7)) drop-shadow(0 4px 6px rgba(0,0,0,.5)); } }
 html.lite .person-lead .lead-wreath { animation: none; }
 @media (max-width: 520px) { .people { grid-template-columns: none; } .team-row .person .ph-lg { width: clamp(46px, 13.5vw, 60px); height: clamp(46px, 13.5vw, 60px); } }
+
+/* ---------- Stabilité / fluidité (PC et téléphone) ---------- */
+.js-beams i { filter: none !important; mix-blend-mode: normal; will-change: transform; }
+.s1 .js-beams i { opacity: .45; }
+.js-smoke i { filter: none !important; will-change: transform; }
+.js-smoke i:nth-child(n+4) { display: none; }
+.s2 .js-sky { animation: none; }
+.fut-wrap { filter: none; }
+.s3 .fut-wrap { filter: drop-shadow(0 0 26px rgba(230,192,106,.45)) drop-shadow(0 22px 26px rgba(0,0,0,.7)); }
+html.lite .s3 .fut-wrap { filter: drop-shadow(0 0 16px rgba(230,192,106,.4)); }
+.s2 .js-crowd { animation-duration: .5s; }
