@@ -218,7 +218,7 @@
           cell.classList.add('has-faces');
           var faces = h('span', { class: 'case-faces' });
           st.draw.winners.slice().sort(function (a, b) { return cal(a.calendar).slot - cal(b.calendar).slot; }).forEach(function (w) {
-            faces.appendChild(aura(photo(self.person(w.participantId), 'ph-xs', self.base), cal(w.calendar)));
+            var wp = self.person(w.participantId); faces.appendChild(laurel(aura(photo(wp, 'ph-xs', self.base), cal(w.calendar)), wp, 'laurel-xs'));
           });
           inner.appendChild(faces);
         }
@@ -277,7 +277,7 @@
       d.winners.slice().sort(function (a, b) { return cal(a.calendar).slot - cal(b.calendar).slot; }).forEach(function (w) {
         var p = self.person(w.participantId);
         var c = cal(w.calendar);
-        row.appendChild(h('li', { class: p.id === JEROME ? 'is-champion' : '' }, [aura(photo(p, 'ph-md', self.base), c), h('strong', { text: p.name }), calTag(c)]));
+        row.appendChild(h('li', { class: p.id === JEROME ? 'is-champion' : '' }, [laurel(aura(photo(p, 'ph-md', self.base), c), p, 'laurel-md'), h('strong', { text: p.name }), calTag(c)]));
       });
       card.appendChild(row);
       box.appendChild(card);
@@ -310,7 +310,9 @@
   };
 
   // Couronne de laurier dorée + brins de sapin (dessin généré) pour la responsable d'équipe
+  var WREATH_N = 0;
   function wreathSVG() {
+    var u = 'w' + (WREATH_N++) + '_';
     var c = 100, r = 86, leaves = '', i, a, x, y, deg;
     for (var side = -1; side <= 1; side += 2) {
       for (i = 0; i < 11; i++) {
@@ -318,10 +320,10 @@
         x = c + r * Math.cos(a); y = c + r * Math.sin(a);
         deg = a * 180 / Math.PI + (side > 0 ? 90 : -90) + side * 35;
         var sz = 1 - i * 0.035;
-        leaves += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (5.2 * sz).toFixed(1) + '" ry="' + (11 * sz).toFixed(1) + '" transform="rotate(' + deg.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="url(#lw' + (i % 2) + ')"/>';
+        leaves += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (5.2 * sz).toFixed(1) + '" ry="' + (11 * sz).toFixed(1) + '" transform="rotate(' + deg.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="url(#' + u + 'lw' + (i % 2) + ')"/>';
         // second rang (feuilles intérieures)
         a += side * 0.1; x = c + (r - 11) * Math.cos(a); y = c + (r - 11) * Math.sin(a);
-        leaves += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (4 * sz).toFixed(1) + '" ry="' + (8.5 * sz).toFixed(1) + '" transform="rotate(' + (deg - side * 70).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="url(#lw' + ((i + 1) % 2) + ')"/>';
+        leaves += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (4 * sz).toFixed(1) + '" ry="' + (8.5 * sz).toFixed(1) + '" transform="rotate(' + (deg - side * 70).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="url(#' + u + 'lw' + ((i + 1) % 2) + ')"/>';
       }
     }
     var fir = '';                                                  // brins de sapin en bas, croisés
@@ -334,14 +336,18 @@
       }
     }
     return '<svg class="lead-wreath" viewBox="0 0 200 215" aria-hidden="true"><defs>' +
-      '<linearGradient id="lw0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".55" stop-color="#d9b872"/><stop offset="1" stop-color="#9a7535"/></linearGradient>' +
-      '<linearGradient id="lw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0dca8"/><stop offset=".6" stop-color="#c9a45c"/><stop offset="1" stop-color="#7a5a22"/></linearGradient></defs>' +
+      '<linearGradient id="' + u + 'lw0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".55" stop-color="#d9b872"/><stop offset="1" stop-color="#9a7535"/></linearGradient>' +
+      '<linearGradient id="' + u + 'lw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0dca8"/><stop offset=".6" stop-color="#c9a45c"/><stop offset="1" stop-color="#7a5a22"/></linearGradient></defs>' +
       leaves + fir +
       '<circle cx="' + c + '" cy="' + (c + r + 3) + '" r="5" fill="#e6c06a" stroke="#9a7535" stroke-width="1"/>' +
       '<path d="M100 3l3 7 7.5.6-5.7 5 1.8 7.4L100 19l-6.6 4 1.8-7.4-5.7-5 7.5-.6z" fill="#fff6d8" stroke="#9a7535" stroke-width="1"/></svg>';
   }
 
   var LEAD = 'anne-cecile';
+  function laurel(el, p, cls) {
+    if (!p || p.id !== LEAD) return el;
+    return h('span', { class: 'laurel ' + (cls || '') }, [h('span', { class: 'laurel-w', html: wreathSVG() }), el]);
+  }
   App.prototype.renderPeople = function () {
     var box = document.getElementById('people'); if (!box || box.childNodes.length) return;
     var self = this;
@@ -385,7 +391,7 @@
         ]),
         h('div', { class: 'gift-light', 'aria-hidden': 'true' }),
         h('div', { class: 'winner' }, [
-          aura(photo(p, 'ph-win', self.base), c),
+          laurel(aura(photo(p, 'ph-win', self.base), c), p, 'laurel-win'),
           h('strong', { class: 'winner-name', text: p.name }),
           h('span', { class: 'winner-calimg', style: '--ring:' + c.ring }, [h('img', { src: self.imgBase + c.img, alt: 'Calendrier ' + c.name, decoding: 'async' })]),
           calTag(c, 'winner-cal')
@@ -576,9 +582,11 @@
       }, T + 3900);
       later(function () { document.body.classList.remove('quake'); }, T + 4600);
       later(function () { show.classList.add('s3'); snow(jsnow, lite ? 10 : 22); FX().sparkle(root.innerWidth / 2, root.innerHeight * 0.4, { count: 90, power: 10 }); }, T + 4900);
-      later(function () { FX().rain({ count: 140, palette: 'or' }); }, T + 6200);
-      // Impossible de passer : la cinématique se termine toute seule (carte visible ~5 s).
-      later(end, T + 10000);
+      later(function () { FX().rain({ count: 140, palette: 'or' }); }, T + 5300);
+      // Dernière seconde : la carte se fige, bien de face.
+      later(function () { show.classList.add('freeze'); }, T + 7000);
+      // Impossible de passer : la cinématique se termine toute seule (carte visible ~3 s).
+      later(end, T + 8000);
     });
   };
 
