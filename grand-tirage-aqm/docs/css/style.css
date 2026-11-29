@@ -902,3 +902,23 @@ html.lite .person-lead .lead-wreath { animation: none; }
 .s3 .fut-wrap { filter: drop-shadow(0 0 26px rgba(230,192,106,.45)) drop-shadow(0 22px 26px rgba(0,0,0,.7)); }
 html.lite .s3 .fut-wrap { filter: drop-shadow(0 0 16px rgba(230,192,106,.4)); }
 .s2 .js-crowd { animation-duration: .5s; }
+
+/* ===== Laurier autour d'Anne-Cécile quand elle gagne ===== */
+.laurel { position: relative; display: inline-flex; flex: none; vertical-align: middle; }
+.laurel > .ph { position: relative; z-index: 1; }
+.laurel-w { position: absolute; left: 50%; top: 50%; width: 158%; aspect-ratio: 200 / 215; transform: translate(-50%, -46.5%); z-index: 2; pointer-events: none; }
+.laurel-w .lead-wreath { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+.laurel-win .laurel-w { width: 172%; }
+.laurel-win .lead-wreath { filter: drop-shadow(0 0 8px rgba(230,192,106,.5)) drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.case-faces .laurel-xs { margin: 0 2px; }
+.case-faces .laurel-xs .laurel-w { width: 150%; }
+.case-faces .laurel-xs .lead-wreath { filter: none; }
+.hist-winners .laurel-md { margin: 4px 0 20px; }
+.winner .laurel-win { margin: 14px 0 40px; }
+
+/* ===== FUT : dernière seconde figée ===== */
+.freeze .fut-card, .freeze .fut-card *, .freeze .fut-shine, .freeze .fut-star, .freeze .f-halo { animation-play-state: paused !important; }
+
+/* ===== Onglets Historique / Classement / Équipe : sans bandeau ni décompte ===== */
+body.tab-only .hero-sub, body.tab-only #status { display: none; }
+body.tab-only .hero { padding-bottom: 6px; }
