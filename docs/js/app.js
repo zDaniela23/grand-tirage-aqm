@@ -3,7 +3,7 @@
  * enregistrés côté serveur (data/draws.json). */
 (function (root) {
   'use strict';
-  var TZ = 'Europe/Paris', YEAR = 2026, MONTH = 12, FIRST = 1, LAST = 24, HOUR = 9, JEROME = 'jerome';
+  var TZ = 'Europe/Paris', YEAR = 2026, MONTH = 12, FIRST = 1, LAST = 24, HOUR = 9, MINUTE = 45, HHMM = '9 h 45', JEROME = 'jerome';
   var FX = function () { return root.AQM_FX; };
   var SND = function () { return root.AQM_SOUND; };
 
@@ -26,7 +26,7 @@
     for (var i = 0; i < 3; i++) g = wall - offsetMin(new Date(g)) * 60000;
     return new Date(g);
   }
-  function scheduled(day) { return wallToUtc(YEAR, MONTH, day, HOUR); }
+  function scheduled(day) { return wallToUtc(YEAR, MONTH, day, HOUR, MINUTE); }
   var longFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ });
   function longDate(day) {
     var s = longFmt.format(new Date(Date.UTC(YEAR, MONTH - 1, day, 12)));
@@ -118,7 +118,7 @@
     try { this.seen = JSON.parse(root.localStorage.getItem(this.seenKey) || '{}') || {}; } catch (e) { this.seen = {}; }
   }
 
-  App.prototype.when = function (day) { return this.opts.whenText ? this.opts.whenText(day) : 'le ' + longDate(day) + ' à 9 h'; };
+  App.prototype.when = function (day) { return this.opts.whenText ? this.opts.whenText(day) : 'le ' + longDate(day) + ' à ' + HHMM; };
   App.prototype.person = function (id) { return this.byId[id] || { id: id, name: id }; };
 
   App.prototype.load = function () {
@@ -162,17 +162,17 @@
       var today = p.day, st = this.stateOf(today);
       if (st.s === 'open') {
         msg = this.opts.whenText ? 'La case ' + today + ' est ouverte ! 🎁' : 'Le tirage du ' + longDate(today) + ' est ouvert ! 🎁';
-        if (today < LAST) { target = scheduled(today + 1); label = this.opts.whenText ? 'Prochaine case ' + this.when(today + 1) : 'Prochain tirage demain à 9 h'; }
+        if (today < LAST) { target = scheduled(today + 1); label = this.opts.whenText ? 'Prochaine case ' + this.when(today + 1) : 'Prochain tirage demain à ' + HHMM; }
         else sub = 'C\'était le dernier tirage !';
       } else if (st.s === 'drawing') { msg = 'Ouverture du tirage du jour…'; sub = this.unlockIssue ? 'Connexion en cours, nouvel essai automatique dans quelques secondes.' : 'Le résultat arrive dans quelques secondes…'; }
-      else { msg = this.opts.whenText ? 'Prochaine case' : 'Tirage du jour à 9 h'; label = this.opts.whenText ? 'Ouverture ' + this.when(today) : 'Aujourd\'hui, ' + longDate(today); target = scheduled(today); }
+      else { msg = this.opts.whenText ? 'Prochaine case' : 'Tirage du jour à ' + HHMM; label = this.opts.whenText ? 'Ouverture ' + this.when(today) : 'Aujourd\'hui, ' + longDate(today); target = scheduled(today); }
     }
     this.countTarget = target;
     box.innerHTML = '';
     box.appendChild(h('p', { class: 'status-main', text: msg }));
     if (target) {
       var cd = h('div', { class: 'countdown', role: 'timer', 'aria-live': 'off' });
-      [['j', 'jours'], ['h', 'heures'], ['m', 'min'], ['s', 'sec']].forEach(function (u) {
+      [['h', 'heures'], ['m', 'min'], ['s', 'sec']].forEach(function (u) {
         cd.appendChild(h('div', { class: 'cd-box' }, [h('span', { class: 'cd-num', 'data-u': u[0], text: '00' }), h('span', { class: 'cd-lbl', text: u[1] })]));
       });
       box.appendChild(cd);
@@ -185,13 +185,11 @@
   App.prototype.tickCountdown = function () {
     if (!this.countTarget) return;
     var s = Math.max(0, Math.floor((this.countTarget - this.now()) / 1000 / this.scale));
-    var v = { j: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
+    var v = { h: Math.floor(s / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 }; // heures totales (ex. 47 h 26 min 10 s)
     [].forEach.call(document.querySelectorAll('.cd-num'), function (n) {
       var t = pad(v[n.getAttribute('data-u')]);
       if (n.textContent !== t) { n.textContent = t; n.classList.remove('flip'); void n.offsetWidth; n.classList.add('flip'); }
     });
-    var jb = document.querySelector('.cd-num[data-u="j"]');
-    if (jb) jb.parentNode.hidden = v.j === 0;
     if (s === 0 && !this._zero) { this._zero = true; var self = this; setTimeout(function () { self._zero = false; self.load(); }, 1500); }
   };
 
@@ -203,7 +201,7 @@
     for (var day = FIRST; day <= LAST; day++) (function (day) {
       var cols = root.innerWidth >= 900 ? 6 : root.innerWidth < 360 ? 3 : 4;
       var st = self.stateOf(day), row = cols % 2 ? 0 : Math.floor((day - 1) / cols); // damier or / nuit
-      var labels = { open: 'Voir les gagnants', today: 'Ouverture à 9 h', drawing: 'Ouverture…', pending: 'Ouverture…', locked: 'Verrouillée' };
+      var labels = { open: 'Voir les gagnants', today: 'Ouverture à ' + HHMM, drawing: 'Ouverture…', pending: 'Ouverture…', locked: 'Verrouillée' };
       var kind = st.s === 'open' ? 'open' : st.s === 'locked' ? 'locked' : 'today';
       var cell = h('button', { class: 'case case-' + kind + (kind === 'locked' ? ((day + row) % 2 === 0 ? ' tone-gold' : ' tone-night') : ''), type: 'button', 'aria-label': 'Jour ' + day + ' — ' + longDate(day) + ' — ' + labels[st.s] });
       var inner = h('span', { class: 'case-inner' });
@@ -215,12 +213,20 @@
         inner.appendChild(h('span', { class: 'co-star a', 'aria-hidden': 'true' }));
         inner.appendChild(h('span', { class: 'co-star b', 'aria-hidden': 'true' }));
         inner.appendChild(h('span', { class: 'case-num', text: String(day) }));
-        inner.appendChild(h('span', { class: 'case-lbl', text: fresh ? 'À ouvrir !' : 'Ouverte' }));
+        if (fresh) inner.appendChild(h('span', { class: 'case-lbl', text: 'À ouvrir !' }));
+        else { // case déjà découverte (ou jour passé) : les 3 gagnants
+          cell.classList.add('has-faces');
+          var faces = h('span', { class: 'case-faces' });
+          st.draw.winners.slice().sort(function (a, b) { return a.calendar - b.calendar; }).forEach(function (w) {
+            faces.appendChild(aura(photo(self.person(w.participantId), 'ph-xs', self.base), cal(w.calendar)));
+          });
+          inner.appendChild(faces);
+        }
       } else {
         inner.appendChild(h('span', { class: 'case-ribbon', 'aria-hidden': 'true' }));
         inner.appendChild(h('span', { class: 'case-medal' }, [h('span', { class: 'case-num', text: String(day) })]));
         if (kind === 'today') {
-          var pill = st.s === 'today' ? (self.opts.whenText ? self.when(day).replace(/^à /, '') : '9 h') : '…';
+          var pill = st.s === 'today' ? (self.opts.whenText ? self.when(day).replace(/^à /, '') : HHMM) : '…';
           inner.appendChild(h('span', { class: 'case-pill' }, [h('span', { text: pill })]));
         }
       }
@@ -230,7 +236,7 @@
         if (st.s === 'open') self.reveal(st.draw);
         else {
           cell.classList.remove('nope'); void cell.offsetWidth; cell.classList.add('nope');
-          self.toast(st.s === 'locked' ? 'Patience ! Cette case s\'ouvrira ' + self.when(day) + '.' : st.s === 'today' ? (self.opts.whenText ? 'Ouverture ' + self.when(day) + '.' : 'Le résultat s\'ouvre à 9 h précises, heure de Paris.') : 'Ouverture en cours, encore quelques secondes…');
+          self.toast(st.s === 'locked' ? 'Patience ! Cette case s\'ouvrira ' + self.when(day) + '.' : st.s === 'today' ? (self.opts.whenText ? 'Ouverture ' + self.when(day) + '.' : 'Le résultat s\'ouvre à ' + HHMM + ' précises, heure de Paris.') : 'Ouverture en cours, encore quelques secondes…');
         }
       });
       grid.appendChild(cell);
@@ -253,7 +259,7 @@
     var box = document.getElementById('history'); if (!box) return;
     var self = this, list = this.sortedDraws().reverse();
     box.innerHTML = '';
-    if (!list.length) { box.appendChild(h('p', { class: 'empty', text: 'Aucun tirage pour le moment. Rendez-vous le 1er décembre à 9 h !' })); return; }
+    if (!list.length) { box.appendChild(h('p', { class: 'empty', text: 'Aucun tirage pour le moment. Rendez-vous le 1er décembre à ' + HHMM + ' !' })); return; }
     list.forEach(function (d) {
       var card = h('article', { class: 'hist-card' });
       card.appendChild(h('header', {}, [
@@ -415,7 +421,7 @@
     '<path d="M30 22c-6-10-18-12-26-8 4 1 4 5 8 5-3 2-2 5-6 7 8 3 18 1 24-4z"/><path d="M34 22c6-10 18-12 26-8-4 1-4 5-8 5 3 2 2 5 6 7-8 3-18 1-24-4z"/></g>' +
     '<g fill="#fff2b8" stroke="#7a4d0c" stroke-width="1.2"><circle cx="28" cy="25" r="4.2"/><circle cx="36" cy="25" r="4.2"/><circle cx="32" cy="31" r="4.2"/></g></svg>';
   var STAR_TOP = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5 11.5 12.5 1.2-9.4 8.3 2.8 12.3L20 29l-10.9 6.3 2.8-12.3-9.4-8.3L15 13.5z" fill="#fff6cf" stroke="#8a5a12" stroke-width="1.6"/></svg>';
-  var STATS_L = [['99', 'VIT'], ['92', 'DSS'], ['98', 'SQL']], STATS_R = [['97', 'PHY'], ['95', 'COPILOT'], ['46', 'PYTHON']], RATING = '94', RATING_LBL = 'AURA';
+  var STATS_L = [['99', 'VIT'], ['92', 'DSS'], ['98', 'SQL']], STATS_R = [['97', 'PHY'], ['95', 'COPILOT'], ['46', 'PYTHON']], RATING = '94', RATING_LBL = 'LÉG';
 
   function cutout(p, base) {
     // Photo détourée de Jérôme ; à défaut, la photo normale.
@@ -492,6 +498,40 @@
         setTimeout(function () { show.remove(); resolve(); }, 600);
       }
 
+      // Drapeau du Portugal qui flotte : vrai drapeau (SVG) rendu net puis ondulé sur un canvas
+      function showFlag() {
+        var W = Math.round(Math.min(250, Math.max(160, Math.min(root.innerWidth, root.innerHeight) * 0.5))), H = Math.round(W * 0.75);
+        var dpr = Math.min(root.devicePixelRatio || 1, lite ? 1.5 : 2), A = 9;
+        var cv = h('canvas', { class: 'flag-canvas', role: 'img', 'aria-label': 'Drapeau du Portugal', width: String(Math.round(W * dpr)), height: String(Math.round((H + A * 2) * dpr)), style: 'width:' + W + 'px;height:' + (H + A * 2) + 'px' });
+        clue.querySelector('.js-clue-label').textContent = 'NATIONALITÉ';
+        var v = clue.querySelector('.js-clue-value'); v.innerHTML = '';
+        v.appendChild(h('div', { class: 'flag-pole-wrap' }, [h('span', { class: 'flag-pole', style: 'height:' + (H + 40) + 'px', 'aria-hidden': 'true' }), cv]));
+        clue.className = 'js-clue flag';
+        void clue.offsetWidth; clue.classList.add('on');
+        SND() && SND().boom();
+        FX().sparkle(root.innerWidth / 2, root.innerHeight * 0.45, { count: 50, power: 6 });
+        var img = new Image(), off = document.createElement('canvas'), ctx = cv.getContext('2d'), t0 = performance.now();
+        off.width = Math.round(W * dpr); off.height = Math.round(H * dpr);
+        img.onload = function () {
+          off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+          var step = Math.max(1, Math.round(dpr)), PW = off.width, PH = off.height, amp = A * dpr;
+          (function frame(now) {
+            if (finished || run.cancelled || !cv.isConnected) return;
+            var t = (now - t0) / 1000;
+            ctx.clearRect(0, 0, cv.width, cv.height);
+            for (var x = 0; x < PW; x += step) {
+              var k = x / PW, ph = k * 5.2 - t * 6.5;
+              var y = Math.sin(ph) * amp * (0.15 + k * 0.85);          // ondulation, plus forte loin du mât
+              ctx.drawImage(off, x, 0, step, PH, x, amp + y, step + 0.6, PH);
+              var sh = Math.cos(ph) * (0.15 + k * 0.85);               // ombre / reflet des plis
+              ctx.fillStyle = sh > 0 ? 'rgba(255,255,255,' + (sh * 0.16).toFixed(3) + ')' : 'rgba(0,0,0,' + (-sh * 0.24).toFixed(3) + ')';
+              ctx.fillRect(x, amp + y, step + 0.6, PH);
+            }
+            if (t < 2.2) requestAnimationFrame(frame);
+          })(t0);
+        };
+        img.src = self.imgBase + 'drapeau-portugal.svg';
+      }
       function showClue(label, value, html, big, extra) {
         clue.querySelector('.js-clue-label').textContent = label;
         var v = clue.querySelector('.js-clue-value');
@@ -515,30 +555,30 @@
       var T = 3400;
       later(function () { show.classList.add('s1'); SND() && SND().drumroll(4.6); }, T);
       later(function () { showClue('ÉQUIPE', '', CREST); }, T + 500);
-      later(function () { showClue('POSTE', RATING_LBL); }, T + 1600);
+      later(function () { showClue('POSTE', 'LÉGENDE'); }, T + 1600);
       later(function () { showClue('NOTE', RATING, null, true); }, T + 2700);
-      later(function () { showClue('NATIONALITÉ', '', '<img src="' + self.imgBase + 'drapeau-portugal.svg" alt="Portugal">', false, 'flag'); }, T + 3800);
+      later(function () { showFlag(); }, T + 3800);
       later(function () { // ---- Phase 2 : LA CARTE ----
         clue.classList.remove('on');
         show.classList.add('s2');
         document.body.classList.add('quake');
-        SND() && SND().fanfare();
+        SND() && [0, 700, 1500, 2400, 3500].forEach(function (d) { later(function () { SND().firework(); }, T + 5600 + d); }); // feux d'artifice simples, sans musique
         var W = root.innerWidth, H = root.innerHeight;
         FX().confetti({ x: 0, y: H, angle: -Math.PI / 3, spread: 0.7, power: H / 32, count: 220, palette: 'or' });
         FX().confetti({ x: W, y: H, angle: -2 * Math.PI / 3, spread: 0.7, power: H / 32, count: 220, palette: 'or' });
         FX().explode(W / 2, H * 0.35, 'or');
         FX().fireworks(10000);
-      }, T + 4900);
-      later(function () { document.body.classList.remove('quake'); }, T + 5700);
-      later(function () { show.classList.add('s3'); snow(jsnow, lite ? 10 : 22); FX().sparkle(root.innerWidth / 2, root.innerHeight * 0.4, { count: 120, power: 10 }); }, T + 6000);
+      }, T + 5600);
+      later(function () { document.body.classList.remove('quake'); }, T + 6400);
+      later(function () { show.classList.add('s3'); snow(jsnow, lite ? 10 : 22); FX().sparkle(root.innerWidth / 2, root.innerHeight * 0.4, { count: 120, power: 10 }); }, T + 6700);
       var mi = 0;
       later(function () {
         var W = root.innerWidth, H = root.innerHeight;
         FX().confetti({ x: W / 2, y: H * 0.15, count: 200, power: 12, palette: 'or' });
         FX().rain({ count: 200, palette: 'or' });
-      }, T + 8000);
+      }, T + 8700);
       // Impossible de passer : la cinématique se termine toute seule.
-      later(end, T + 14500);
+      later(end, T + 15200);
     });
   };
 

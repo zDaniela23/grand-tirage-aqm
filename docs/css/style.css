@@ -848,3 +848,27 @@ body.demo .sound-btn, body.demo .reveal-close { top: 92px; }
 @media (min-width: 600px) { body.demo .hero { padding-top: 110px; } body.demo .sound-btn, body.demo .reveal-close { top: 56px; } }
 .js-clue.flag .js-clue-value img { display: block; width: clamp(150px, 46vmin, 240px); height: auto; border-radius: 6px; box-shadow: 0 0 0 3px #f0dca8, 0 0 34px rgba(255,210,110,.6); }
 html.lite .js-clue.flag .js-clue-value img { box-shadow: 0 0 0 3px #f0dca8; }
+
+/* ---------- Drapeau qui flotte ---------- */
+.js-clue.flag.on { animation: flagIn 1.75s cubic-bezier(.2,.9,.3,1) forwards; }
+@keyframes flagIn { 0% { opacity: 0; transform: translateY(-50%) translateY(24px); } 18% { opacity: 1; transform: translateY(-50%); } 86% { opacity: 1; transform: translateY(-50%); } 100% { opacity: 0; transform: translateY(-50%) scale(.92); } }
+.flag-pole-wrap { position: relative; display: flex; align-items: flex-start; gap: 0; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
+.flag-pole { width: 7px; height: clamp(150px, 46vmin, 230px); margin-right: 2px; border-radius: 4px; background: linear-gradient(90deg, #9a7535, #fbe9b0, #9a7535); box-shadow: 0 0 10px rgba(255,210,110,.5); }
+.flag-pole::before { content: ''; position: absolute; top: -8px; left: -3px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d8, #c9a45c 60%, #8a6a24); }
+.flag-wave { position: relative; display: flex; width: clamp(160px, 50vmin, 250px); aspect-ratio: 4 / 3; margin-top: 4px; }
+.flag-wave i { flex: 1 1 0; height: 100%; background-repeat: no-repeat; animation: flagWave 1.35s ease-in-out infinite; will-change: transform; }
+.flag-wave i:first-child { border-radius: 2px 0 0 2px; }
+@keyframes flagWave { 0%, 100% { transform: translateY(0) scaleY(1); filter: brightness(1); } 50% { transform: translateY(7px) scaleY(.97); filter: brightness(.82); } }
+html.lite .flag-wave i { animation-name: flagWaveLite; }
+@keyframes flagWaveLite { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+/* Cases découvertes : numéro + les 3 gagnants */
+.case-open.has-faces .case-num { margin-top: -26%; font-size: clamp(1.3rem, 6.2vw, 1.8rem); }
+.case-open .case-faces { position: absolute; left: 0; right: 0; bottom: 9%; display: flex; justify-content: center; gap: 2px; }
+.case-faces .ph-xs { width: clamp(17px, 5.4vw, 30px); height: clamp(17px, 5.4vw, 30px); margin: 0; }
+.case-faces .ph-xs .ph-mono { font-size: clamp(.45rem, 1.7vw, .7rem); }
+.case-faces .ph.ph-aura { box-shadow: 0 0 0 1.5px var(--aura), 0 0 0 2.5px #fffaf2; }
+@media (min-width: 900px) { .case-faces .ph-xs { width: 34px; height: 34px; } }
+
+.flag-canvas { display: block; margin-top: -2px; }
+.flag-pole-wrap { align-items: flex-start; }
+.flag-pole { height: auto; }

@@ -2,7 +2,7 @@
 
 > Direction artistique « Nuit & feuille d'or ». Les 3 calendriers : **n° 1 = Kinder**, **n° 2 = Lindt**, **n° 3 = Ferrero** (images dans `docs/img/`). À l'écran : Lindt à gauche, Ferrero au centre, Kinder à droite.
 
-Un calendrier de l'Avent en ligne pour l'équipe AQM. **Du 1er au 24 décembre 2026**, trois calendriers de l'Avent sont à gagner chaque jour parmi les **13 participants**. Le résultat du jour s'ouvre **à 9 h 00 précises (heure de Paris)**, au même instant et à l'identique pour tout le monde, sur ordinateur comme sur téléphone, avec un simple lien ou un QR code.
+Un calendrier de l'Avent en ligne pour l'équipe AQM. **Du 1er au 24 décembre 2026**, trois calendriers de l'Avent sont à gagner chaque jour parmi les **13 participants**. Le résultat du jour s'ouvre **à 9 h 45 précises (heure de Paris)**, au même instant et à l'identique pour tout le monde, sur ordinateur comme sur téléphone, avec un simple lien ou un QR code.
 
 Et quand **Jérôme** gagne… c'est la finale de Coupe du monde. 🏆🎆
 
@@ -30,15 +30,15 @@ Le 28 novembre 2026, les **24 tirages ont été effectués en une seule fois**, 
 
 Chaque résultat a ensuite été **scellé par un verrou temporel** (*time-lock encryption*) :
 
-- Le résultat du 1er décembre est chiffré pour l'instant **1er décembre 2026, 9 h 00, heure de Paris**. Celui du 2 décembre pour le 2 décembre à 9 h 00, et ainsi de suite.
+- Le résultat du 1er décembre est chiffré pour l'instant **1er décembre 2026, 9 h 45, heure de Paris**. Celui du 2 décembre pour le 2 décembre à 9 h 45, et ainsi de suite.
 - La clé qui permet de l'ouvrir **n'existe encore nulle part**. Elle sera publiée à cet instant précis par **drand**, un réseau public de génération d'aléa. drand est exploité depuis 2019 par la *League of Entropy*, un consortium d'organisations indépendantes (dont Cloudflare, l'EPFL et Protocol Labs). Il publie une nouvelle clé toutes les 3 secondes.
-- À 9 h 00, le navigateur de chaque visiteur récupère cette clé, **vérifie sa signature** (une fausse clé est rejetée), puis déchiffre le résultat du jour.
+- À 9 h 45, le navigateur de chaque visiteur récupère cette clé, **vérifie sa signature** (une fausse clé est rejetée), puis déchiffre le résultat du jour.
 
 **Conséquences :**
 
 | Garantie | Pourquoi |
 |---|---|
-| ⏰ Ouverture à 9 h 00 pile, sans retard | Aucun robot à attendre : la clé est publiée à l'heure exacte. |
+| ⏰ Ouverture à 9 h 45 pile, sans retard | Aucun robot à attendre : la clé est publiée à l'heure exacte. |
 | 👀 Impossible de tricher ou de regarder en avance | Même en fouillant le code du site, on ne voit que des données chiffrées, y compris pour l'organisatrice. |
 | 👥 Même résultat pour tout le monde | Il n'existe qu'un seul fichier scellé, identique pour tous. |
 | 🧊 Résultats définitifs | Le fichier est créé une seule fois. Le script refuse de le refaire. |
@@ -155,7 +155,7 @@ Ouvrez **`VOTRE-ADRESSE/qr.html`** (ajoutez `qr.html` à la fin de l'adresse du 
 | ☐ | Les 13 participants sont présents | Section « Les 13 participants » du site en ligne |
 | ☐ | Les 13 photos sont bien associées | Même section : chaque photo sous le bon prénom |
 | ☐ | Les 24 journées sont créées | La grille affiche les cases 1 à 24, toutes verrouillées avant le 1er |
-| ☐ | Fuseau `Europe/Paris` | Le compte à rebours vise le mardi 1er décembre à 9 h |
+| ☐ | Fuseau `Europe/Paris` | Le compte à rebours vise le mardi 1er décembre à 9 h 45 |
 | ☐ | Tirages faits et scellés | `docs/data/tirages-scelles.json` est présent sur GitHub (24 entrées chiffrées) |
 | ☐ | Ouverture indépendante des visites et de tout robot | Rien à lancer : c'est le verrou temporel qui ouvre |
 | ☐ | Le verrou fonctionne vraiment | Page de test : « Tester le vrai verrou temporel » |
@@ -165,14 +165,14 @@ Ouvrez **`VOTRE-ADRESSE/qr.html`** (ajoutez `qr.html` à la fin de l'adresse du 
 | ☐ | Le lien public fonctionne | Ouvrez-le sur votre téléphone en 4G |
 | ☐ | QR code = vraie adresse | Scannez `VOTRE-ADRESSE/qr.html` |
 
-**Le 1er décembre à 9 h** : ouvrez le site. La case 1 s'ouvre dans les secondes qui suivent 9 h 00, sans rien faire.
+**Le 1er décembre à 9 h 45** : ouvrez le site. La case 1 s'ouvre dans les secondes qui suivent 9 h 45, sans rien faire.
 
 ---
 
 ## 8. Questions fréquentes
 
 **Est-ce que je peux voir les résultats à l'avance, moi l'organisatrice ?**
-Non. Le fichier ne contient que des données chiffrées, et la clé de chaque jour n'existera qu'à 9 h ce jour-là. Vous découvrirez les gagnants en même temps que tout le monde.
+Non. Le fichier ne contient que des données chiffrées, et la clé de chaque jour n'existera qu'à 9 h 45 ce jour-là. Vous découvrirez les gagnants en même temps que tout le monde.
 
 **Que voit-on dans le fichier `tirages-scelles.json` ?**
 Pour chaque jour : la date, l'heure d'ouverture, le numéro de « tour » drand attendu et un bloc chiffré illisible. Aucun prénom.
@@ -195,7 +195,7 @@ Le site reste consultable avec tout l'historique et les statistiques.
 
 Une fois le site en ligne, la démo est accessible à l'adresse **`VOTRE-ADRESSE/demo/`**.
 
-- Elle fonctionne **exactement comme la vraie** : même calendrier, mêmes animations (y compris le show de Jérôme), même verrou temporel drand. La seule différence : **une case s'ouvre toutes les 10 minutes** au lieu de chaque matin à 9 h.
+- Elle fonctionne **exactement comme la vraie** : même calendrier, mêmes animations (y compris le show de Jérôme), même verrou temporel drand. La seule différence : **une case s'ouvre toutes les 10 minutes** au lieu de chaque matin à 9 h 45.
 - Les tirages sont **fictifs** (fichier `docs/demo/data/demo-scelles.json`) et n'ont **aucun lien** avec les vrais tirages de décembre.
 - Créneaux disponibles : du **samedi 28 novembre 22 h 10** au **lundi 30 novembre 23 h 50**.
 - **Un seul calendrier de démo, identique pour tout le monde** : la case 1 s'ouvre le samedi 28 novembre à 22 h 10, puis une case toutes les 10 minutes. Après la case 24, un nouveau cycle de 24 cases recommence (toutes les 4 heures : 22 h 10, 2 h 10, 6 h 10, 10 h 10…).
@@ -213,7 +213,7 @@ grand-tirage-aqm/
 │   ├── data/tirages-scelles.json   ← les 24 tirages officiels, chiffrés — NE PAS MODIFIER
 │   ├── css/style.css               ← design
 │   ├── js/participants.js          ← la liste des 13 participants (source unique)
-│   ├── js/unseal.js                ← ouverture des tirages à 9 h (verrou temporel drand)
+│   ├── js/unseal.js                ← ouverture des tirages à 9 h 45 (verrou temporel drand)
 │   ├── js/app.js                   ← calendrier, révélation, show de Jérôme, historique, stats
 │   ├── js/effects.js               ← confettis et feux d'artifice
 │   ├── js/sound.js                 ← sons synthétisés (aucun fichier audio)
@@ -227,6 +227,6 @@ grand-tirage-aqm/
 └── test-env/                       ← environnement de test local, JAMAIS publié
 ```
 
-**Tests automatiques** (`npm install` puis `npm test`) : liste exacte des 13 participants, 3 gagnants distincts, calendriers 1-2-3, équité statistique sur 130 000 tirages, fuseau et changement d'heure, ouverture de chaque journée à 9 h 00 (jamais avant), scellement réel avec une vraie clé drand, rejet d'une clé falsifiée ou d'un autre jour, absence de résultats en clair et d'outils de test dans le site publié.
+**Tests automatiques** (`npm install` puis `npm test`) : liste exacte des 13 participants, 3 gagnants distincts, calendriers 1-2-3, équité statistique sur 130 000 tirages, fuseau et changement d'heure, ouverture de chaque journée à 9 h 45 (jamais avant), scellement réel avec une vraie clé drand, rejet d'une clé falsifiée ou d'un autre jour, absence de résultats en clair et d'outils de test dans le site publié.
 
 Joyeuses fêtes à toute l'équipe AQM ! 🎄✨

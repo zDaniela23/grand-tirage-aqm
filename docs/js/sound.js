@@ -68,6 +68,12 @@
       noise(t, 0.6, 0.12, 800, 0.5, 'lowpass');
       noise(t + 0.15, 0.7, 0.04, 6000, 1, 'highpass');
     },
+    firework: function () { // un feu d'artifice simple : sifflement + petite détonation
+      if (!ok()) return; var t = t0();
+      var w = tone(700, t, 0.55, 'sine', 0.05); w.frequency.exponentialRampToValueAtTime(1700, t + 0.5);
+      var b = tone(90, t + 0.55, 0.35, 'sine', 0.22); b.frequency.exponentialRampToValueAtTime(45, t + 0.85);
+      noise(t + 0.55, 0.3, 0.09, 1800, 0.6, 'lowpass');
+    },
     heartbeat: function (dur) { // battements de cœur qui accélèrent
       if (!ok()) return; var t = t0(), end = t + (dur || 3), gap = 0.85;
       while (t < end) {

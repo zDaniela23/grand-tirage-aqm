@@ -18,19 +18,19 @@ test('exactement les 13 participants prévus', () => {
   assert.throws(() => L.validateParticipants([...P.slice(1), P[1]]));
 });
 
-test('fuseau Europe/Paris : 9 h = 08:00 UTC en hiver, 07:00 UTC en été', () => {
-  assert.equal(L.scheduledInstant('2026-12-01').toISOString(), '2026-12-01T08:00:00.000Z');
+test('fuseau Europe/Paris : 9 h 45 = 08:45 UTC en hiver ; changement d\'heure géré', () => {
+  assert.equal(L.scheduledInstant('2026-12-01').toISOString(), '2026-12-01T08:45:00.000Z');
   assert.equal(L.parisWallTimeToUtc(2026, 7, 1, 9).toISOString(), '2026-07-01T07:00:00.000Z');
   assert.equal(L.parisWallTimeToUtc(2026, 3, 29, 9).toISOString(), '2026-03-29T07:00:00.000Z');
   assert.equal(L.parisWallTimeToUtc(2026, 10, 25, 9).toISOString(), '2026-10-25T08:00:00.000Z');
 });
 
-test('le tour drand de chaque journée tombe à 9 h 00 (jamais avant, au plus 3 s après)', () => {
+test('le tour drand de chaque journée tombe à 9 h 45 (jamais avant, au plus 3 s après)', () => {
   assert.equal(L.roundTime(BEACON.round), Date.parse('2026-11-28T10:00:00Z'));
   for (const d of L.campaignDates()) {
     const t = L.scheduledInstant(d).getTime();
     const r = L.roundFor(t);
-    assert.ok(L.roundTime(r) >= t, d + ' : déverrouillage avant 9 h !');
+    assert.ok(L.roundTime(r) >= t, d + ' : déverrouillage avant 9 h 45 !');
     assert.ok(L.roundTime(r) - t < 3000, d + ' : déverrouillage trop tardif');
     assert.ok(L.roundTime(r - 1) < t);
   }
@@ -60,7 +60,7 @@ test('le tirage n\'utilise ni historique ni Math.random', () => {
   assert.ok(!/Math\.random\(/.test(src));
 });
 
-test('scellement : chiffré pour 9 h, illisible sans la clé du jour, lisible avec', async () => {
+test('scellement : chiffré pour 9 h 45, illisible sans la clé du jour, lisible avec', async () => {
   const rec = L.createDrawRecord('2026-12-01', P, new Date());
   const ct = await L.sealForRound(BEACON.round, JSON.stringify(rec));
   assert.ok(!ct.includes('winners') && !ct.includes(rec.winners[0].name));

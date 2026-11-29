@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Effectue les 24 tirages en une fois et les SCELLE (chiffrement à verrou temporel).
-// Aucun résultat n'est affiché ni écrit en clair : personne ne peut les connaître avant 9 h le jour J.
+// Aucun résultat n'est affiché ni écrit en clair : personne ne peut les connaître avant 9 h 45 le jour J.
 // Refuse d'écraser un fichier déjà scellé (un seul tirage officiel).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,4 +17,4 @@ fs.mkdirSync(path.dirname(SEALED_FILE), { recursive: true });
 fs.writeFileSync(SEALED_FILE, JSON.stringify(data, null, 2) + '\n', { flag: 'wx' });
 console.log(`🔒 ${data.days.length} journées tirées et scellées (${campaignDates()[0]} → ${campaignDates().at(-1)}).`);
 console.log(`   Fichier : ${path.relative(process.cwd(), SEALED_FILE)}`);
-console.log('   Aucun résultat n\'a été affiché. Ils se dévoileront chaque jour à 9 h (Europe/Paris).');
+console.log('   Aucun résultat n\'a été affiché. Ils se dévoileront chaque jour à 9 h 45 (Europe/Paris).');

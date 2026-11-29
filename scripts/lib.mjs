@@ -11,7 +11,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const SEALED_FILE = path.join(ROOT, 'docs', 'data', 'tirages-scelles.json');
 
 export const TIME_ZONE = 'Europe/Paris';
-export const CAMPAIGN = Object.freeze({ year: 2026, month: 12, firstDay: 1, lastDay: 24, drawHour: 9 });
+export const CAMPAIGN = Object.freeze({ year: 2026, month: 12, firstDay: 1, lastDay: 24, drawHour: 9, drawMinute: 45 });
 export const WINNERS_PER_DAY = 3;
 export const RNG_LABEL = 'node:crypto.randomInt (CSPRNG)';
 export const CHAIN = tl.defaultChainInfo; // drand quicknet (League of Entropy)
@@ -60,7 +60,7 @@ export function campaignDates() {
 }
 export function scheduledInstant(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number);
-  return parisWallTimeToUtc(y, m, d, CAMPAIGN.drawHour, 0);
+  return parisWallTimeToUtc(y, m, d, CAMPAIGN.drawHour, CAMPAIGN.drawMinute);
 }
 
 // ---------- drand : tour correspondant à une heure ----------
@@ -178,7 +178,7 @@ export async function sealAll({ participants = loadParticipants(), now = new Dat
     format: 'aqm-tirages-scelles/1',
     sealedAt: now.toISOString(),
     method: 'Tirages faits à l\'avance (crypto.randomInt) puis chiffrés par verrou temporel drand (tlock). ' +
-      'Chaque journée ne peut être déchiffrée qu\'à partir de 9 h, heure de Paris, quand le réseau drand publie la clé correspondante.',
+      'Chaque journée ne peut être déchiffrée qu\'à partir de 9 h 45, heure de Paris, quand le réseau drand publie la clé correspondante.',
     chain: { name: 'drand quicknet', hash: CHAIN.hash, genesis_time: CHAIN.genesis_time, period: CHAIN.period, public_key: CHAIN.public_key },
     days
   };

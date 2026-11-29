@@ -62,7 +62,7 @@
     '<div>Heure simulée (Paris) : <span class="clock" id="tp-clock"></span></div>' +
     '<label>Choisir une date et une heure<input type="datetime-local" id="tp-dt" min="2026-11-25T00:00" max="2026-12-31T23:59"></label>' +
     '<div class="row"><button id="tp-h">+1 heure</button><button id="tp-d">+1 jour</button></div>' +
-    '<div class="row"><button id="tp-859">Jour J 8 h 59</button><button id="tp-901">Jour J 9 h 01</button></div>' +
+    '<div class="row"><button id="tp-859">Jour J 9 h 44</button><button id="tp-901">Jour J 9 h 46</button></div>' +
     '<button id="tp-draw">🎲 Refaire les 24 tirages de test</button>' +
     '<button id="tp-all">📅 Simuler les 24 journées</button><hr>' +
     '<label>Calendrier gagné par Jérôme<select id="tp-cal"><option value="1">Calendrier 1</option><option value="2" selected>Calendrier 2</option><option value="3">Calendrier 3</option></select></label>' +
