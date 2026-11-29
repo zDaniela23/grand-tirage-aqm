@@ -309,10 +309,51 @@
     box.appendChild(list);
   };
 
+  // Couronne de laurier dorée + brins de sapin (dessin généré) pour la responsable d'équipe
+  function wreathSVG() {
+    var c = 100, r = 86, leaves = '', i, a, x, y, deg;
+    for (var side = -1; side <= 1; side += 2) {
+      for (i = 0; i < 11; i++) {
+        a = (Math.PI / 2) + side * (0.42 + i * 0.205);           // de bas en haut, de chaque côté
+        x = c + r * Math.cos(a); y = c + r * Math.sin(a);
+        deg = a * 180 / Math.PI + (side > 0 ? 90 : -90) + side * 35;
+        var sz = 1 - i * 0.035;
+        leaves += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (5.2 * sz).toFixed(1) + '" ry="' + (11 * sz).toFixed(1) + '" transform="rotate(' + deg.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="url(#lw' + (i % 2) + ')"/>';
+        // second rang (feuilles intérieures)
+        a += side * 0.1; x = c + (r - 11) * Math.cos(a); y = c + (r - 11) * Math.sin(a);
+        leaves += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (4 * sz).toFixed(1) + '" ry="' + (8.5 * sz).toFixed(1) + '" transform="rotate(' + (deg - side * 70).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="url(#lw' + ((i + 1) % 2) + ')"/>';
+      }
+    }
+    var fir = '';                                                  // brins de sapin en bas, croisés
+    for (var k = -1; k <= 1; k += 2) {
+      var bx = c + k * 10, by = c + r + 4;
+      fir += '<path d="M' + bx + ' ' + by + ' l' + (k * 26) + ' 8" stroke="#b98f45" stroke-width="2" fill="none" stroke-linecap="round"/>';
+      for (var n = 1; n <= 5; n++) {
+        var px = bx + k * 26 * n / 6, py = by + 8 * n / 6;
+        fir += '<path d="M' + px.toFixed(1) + ' ' + py.toFixed(1) + ' l' + (k * 5) + ' -7 M' + px.toFixed(1) + ' ' + py.toFixed(1) + ' l' + (k * 7) + ' 5" stroke="#d9b872" stroke-width="1.6" stroke-linecap="round"/>';
+      }
+    }
+    return '<svg class="lead-wreath" viewBox="0 0 200 215" aria-hidden="true"><defs>' +
+      '<linearGradient id="lw0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".55" stop-color="#d9b872"/><stop offset="1" stop-color="#9a7535"/></linearGradient>' +
+      '<linearGradient id="lw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0dca8"/><stop offset=".6" stop-color="#c9a45c"/><stop offset="1" stop-color="#7a5a22"/></linearGradient></defs>' +
+      leaves + fir +
+      '<circle cx="' + c + '" cy="' + (c + r + 3) + '" r="5" fill="#e6c06a" stroke="#9a7535" stroke-width="1"/>' +
+      '<path d="M100 3l3 7 7.5.6-5.7 5 1.8 7.4L100 19l-6.6 4 1.8-7.4-5.7-5 7.5-.6z" fill="#fff6d8" stroke="#9a7535" stroke-width="1"/></svg>';
+  }
+
+  var LEAD = 'anne-cecile';
   App.prototype.renderPeople = function () {
     var box = document.getElementById('people'); if (!box || box.childNodes.length) return;
     var self = this;
-    this.people.forEach(function (p) { box.appendChild(h('figure', { class: 'person' + (p.id === JEROME ? ' is-champion' : '') }, [photo(p, 'ph-lg', self.base), h('figcaption', { text: p.name })])); });
+    function fig(p, cls) { return h('figure', { class: 'person' + (p.id === JEROME ? ' is-champion' : '') + (cls ? ' ' + cls : '') }, [photo(p, 'ph-lg', self.base), h('figcaption', { text: p.name })]); }
+    var lead = this.byId[LEAD];
+    var others = this.people.filter(function (p) { return p.id !== LEAD; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'fr'); });
+    if (lead) {
+      var lf = fig(lead, 'person-lead');
+      lf.insertBefore(h('div', { class: 'lead-frame' }, [h('span', { html: wreathSVG() }), lf.firstChild]), lf.firstChild);
+      box.appendChild(h('div', { class: 'team-lead' }, [lf]));
+    }
+    for (var i = 0; i < others.length; i += 6) box.appendChild(h('div', { class: 'team-row' }, others.slice(i, i + 6).map(function (p) { return fig(p); })));
   };
 
   App.prototype.toast = function (msg) {
